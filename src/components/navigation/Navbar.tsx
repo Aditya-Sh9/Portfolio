@@ -5,7 +5,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { NAV_CTA, NAV_LINKS, SECTION_IDS, SITE } from "@/lib/constants";
+import { NAV_CTA, NAV_LINKS, NAV_PARENT, SECTION_IDS, SITE } from "@/lib/constants";
 
 /** Tracks which section crosses the middle of the viewport. Only runs on the home page. */
 function useActiveSection(ids: readonly string[], enabled: boolean) {
@@ -46,7 +46,11 @@ function NavAnchor({
   return onHome ? <a href={href} {...props} /> : <Link href={href} {...props} />;
 }
 
-const SECTION_LIST = [SECTION_IDS.hero, ...NAV_LINKS.map((l) => l.id)];
+const SECTION_LIST = [
+  SECTION_IDS.hero,
+  ...NAV_LINKS.map((l) => l.id),
+  ...Object.keys(NAV_PARENT),
+];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -55,7 +59,7 @@ export default function Navbar() {
   const onHome = usePathname() === "/";
   const observed = useActiveSection(SECTION_LIST, onHome);
   // Case studies live under Selected Work, so that is the section they belong to.
-  const active = onHome ? observed : SECTION_IDS.work;
+  const active = onHome ? (NAV_PARENT[observed] ?? observed) : SECTION_IDS.work;
   const hrefFor = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   // While the menu is open the page behind it is locked (Lenis, plus plain overflow for the

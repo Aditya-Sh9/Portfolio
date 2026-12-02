@@ -1,15 +1,17 @@
 import Reveal from "@/animations/gsap/Reveal";
 import HangingSpider from "@/components/experience/HangingSpider";
 import ShippedLog from "@/components/experience/ShippedLog";
+import Disclosure from "@/components/ui/Disclosure";
 import ExternalLink from "@/components/ui/ExternalLink";
 import FactList from "@/components/ui/FactList";
 import TagList from "@/components/ui/TagList";
 import { COLLABORATIONS } from "@/data/experience";
 
 /**
- * Team work under Experience: two browser extensions built with friends. Each card says what
- * Aditya owned and why he built it that way, sizes the work by what shipped, and backs it with
- * the live page's public credit (the source repos are private).
+ * Team work under Experience: two Theme Studio browser extensions built with friends. Built to
+ * be scanned: each card leads with the site it themes (so the two never read as the same card),
+ * then Aditya's part, the links and the figures. The reasoning and the commit-backed shipped
+ * log stay collapsed until asked for. The public credit is the proof (the repos are private).
  */
 export default function Collaborations() {
   return (
@@ -19,73 +21,70 @@ export default function Collaborations() {
           Collaborations
         </h3>
         <p className="mt-3 max-w-xl text-silver">
-          Two browser extensions I built with two friends, live on the Chrome and Firefox
-          stores. Below is the part I owned in each, and why I built it the way I did.
+          Theme Studio: two browser extensions I built with two friends, live on Chrome and
+          Firefox.
         </p>
       </Reveal>
 
-      <Reveal as="ul" stagger={0.12} className="mt-8 grid gap-6 lg:grid-cols-2">
+      <Reveal as="ul" stagger={0.12} className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
         {COLLABORATIONS.map((collab) => (
-          <li key={collab.id} className="flex">
-            <article className="group panel-cut relative flex w-full flex-col overflow-hidden border-2 border-steel bg-charcoal p-6 transition-colors duration-150 hover:border-interactive md:p-8">
+          <li key={collab.id}>
+            <article className="panel-cut relative flex flex-col overflow-hidden border-2 border-steel bg-charcoal p-6 md:p-8">
               {collab.spider && <HangingSpider className="absolute top-0 right-8" />}
 
               <header className={collab.spider ? "pr-14" : undefined}>
-                <p className="text-xs font-bold tracking-widest text-silver uppercase">
-                  {collab.platform}
-                </p>
-                <h4 className="mt-3 font-display text-4xl leading-[0.9] tracking-wide md:text-5xl">
-                  {collab.name}
+                <h4 className="font-display text-5xl leading-[0.9] tracking-wide md:text-6xl">
+                  {collab.site}
                 </h4>
                 <div aria-hidden className="mt-4 h-1.5 w-12 bg-accent" />
-                <p className="mt-3 text-lg font-bold">{collab.role}</p>
-                <p className="mt-2 leading-relaxed text-silver">{collab.summary}</p>
+                <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-xs font-bold tracking-widest text-silver uppercase">
+                    My part
+                  </span>
+                  <span className="text-lg font-bold">{collab.part}</span>
+                </p>
+                <p className="mt-2 max-w-prose leading-relaxed text-silver">
+                  {collab.summary}
+                </p>
               </header>
 
-              <div className="mt-6">
+              {/* Links sit up top, beside the name, so nobody scrolls to find whose they are. */}
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ExternalLink href={collab.liveUrl} context={collab.name} variant="primary">
+                  Live page
+                </ExternalLink>
+                <ExternalLink href={collab.storeUrl} context={collab.name}>
+                  Chrome Web Store
+                </ExternalLink>
+              </div>
+
+              <div className="mt-8">
                 <FactList facts={collab.facts} />
               </div>
 
-              <section className="mt-8 border-l-2 border-highlight pl-5">
-                <h5 className="text-xs font-bold tracking-widest text-silver uppercase">
-                  Why I built it this way
-                </h5>
-                <p className="mt-3 leading-relaxed text-bone">{collab.why}</p>
-              </section>
-
-              <div className="mt-8 border-t-2 border-steel pt-6">
-                <ShippedLog items={collab.shipped} merged={collab.merged} />
+              <div className="mt-8 border-t-2 border-steel">
+                <Disclosure title="Why I built it this way">
+                  <p className="max-w-prose leading-relaxed text-bone">{collab.why}</p>
+                </Disclosure>
+                <Disclosure
+                  title="What I shipped"
+                  meta={`${collab.shipped.length} changes`}
+                >
+                  <ShippedLog items={collab.shipped} merged={collab.merged} />
+                </Disclosure>
               </div>
 
-              {/* Pinned to the bottom so the two cards' footers line up. */}
-              <div className="mt-auto pt-8">
-                <figure className="border-t-2 border-steel pt-5">
+              <footer className="mt-6 grid gap-5">
+                <TagList items={collab.stack} label="Tech stack" />
+                <figure>
                   <blockquote className="text-sm font-bold text-bone">
                     “{collab.credit}”
                   </blockquote>
                   <figcaption className="mt-1 text-xs text-silver">
-                    Credit on the extension’s live page. The source is private; the commit
-                    hashes above are from its history.
+                    Credit on the extension’s live page.
                   </figcaption>
                 </figure>
-
-                <div className="mt-6">
-                  <TagList items={collab.stack} label="Tech stack" />
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ExternalLink
-                    href={collab.liveUrl}
-                    context={collab.name}
-                    variant="primary"
-                  >
-                    Live page
-                  </ExternalLink>
-                  <ExternalLink href={collab.storeUrl} context={collab.name}>
-                    Chrome Web Store
-                  </ExternalLink>
-                </div>
-              </div>
+              </footer>
             </article>
           </li>
         ))}

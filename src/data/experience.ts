@@ -8,6 +8,8 @@ export type ExperienceEntry = {
   /** Verified figures only (CV). */
   facts: readonly { value: string; label: string }[];
   highlights: readonly string[];
+  /** Phrases of the highlights lifted for skimmers (exact substrings). */
+  marks?: readonly string[];
   stack: readonly string[];
   certificateUrl?: string;
 };
@@ -26,11 +28,12 @@ export type ShippedItem = {
 
 export type Collaboration = {
   id: string;
+  /** The extension's full name, used as link context for screen readers. */
   name: string;
-  /** Small eyebrow above the name. */
-  platform: string;
-  /** What Aditya owned, one line. */
-  role: string;
+  /** The site the extension themes: the card's title, so the two cards tell apart at a glance. */
+  site: string;
+  /** What Aditya owned, as a short noun phrase ("My part: ..."). */
+  part: string;
   /** Peak users are Aditya's figures; the rest are counted from the commits. */
   facts: readonly { value: string; label: string }[];
   summary: string;
@@ -57,8 +60,8 @@ export const COLLABORATIONS: readonly Collaboration[] = [
   {
     id: "theme-studio-leetcode",
     name: "Theme Studio for LeetCode",
-    platform: "Chrome and Firefox extension · LeetCode",
-    role: "Designed and built the Web Crawler theme",
+    site: "LeetCode",
+    part: "The Web Crawler theme",
     facts: [
       { value: "~5k", label: "Users at peak" },
       { value: "1k", label: "Lines I added" },
@@ -112,8 +115,8 @@ export const COLLABORATIONS: readonly Collaboration[] = [
   {
     id: "theme-studio-codeforces",
     name: "Theme Studio for Codeforces",
-    platform: "Chrome and Firefox extension · Codeforces",
-    role: "Designed and built the Classic theme and Classic Dark",
+    site: "Codeforces",
+    part: "The Classic and Classic Dark themes",
     facts: [
       { value: "~3k", label: "Users at peak" },
       { value: "1.6k", label: "Lines I wrote" },
@@ -175,6 +178,7 @@ export const EXPERIENCE: readonly ExperienceEntry[] = [
       "Fixed a mobile navigation bug affecting 3 client sites, improving frontend responsiveness and UI/UX consistency across devices.",
       "Strengthened practical knowledge of database integration, responsive design, and collaborative development through real-world, project-based delivery.",
     ],
+    marks: ["MERN stack and WordPress", "Fixed a mobile navigation bug affecting 3 client sites"],
     stack: ["MongoDB", "ExpressJS", "ReactJS", "NodeJS", "WordPress", "JavaScript"],
     certificateUrl:
       "https://drive.google.com/file/d/1q9YPR7aYaUnBE6IgJwJcQDxGyQOlckSB/view?usp=sharing",

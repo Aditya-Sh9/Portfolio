@@ -28,6 +28,7 @@ export default function CurrentlyBuilding() {
           as="article"
           data-accent={project.accent}
           data-highlight={project.highlight}
+          linked={project.hasCaseStudy}
           className="panel-cut border-2 border-bone bg-charcoal shadow-brutal [--cut-line:var(--color-bone)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-steel px-6 py-3 text-xs font-bold tracking-widest text-silver uppercase md:px-10">

@@ -1,4 +1,3 @@
-import Reveal from "@/animations/gsap/Reveal";
 import ShippedBar from "@/components/experience/ShippedBar";
 import ScrambleText from "@/components/ui/scramble-text";
 import type { ShippedItem } from "@/data/experience";
@@ -15,16 +14,14 @@ const fmt = new Intl.NumberFormat("en-US");
  * What Aditya shipped, item by item, sized by the work rather than by commit count (he commits
  * in large batches). Each bar is lines added relative to the card's largest item, on a square-root
  * scale so small fixes still show; the exact figure and the proving commits sit beside it.
+ * It sits inside a "What I shipped" Disclosure, which names it; the hashes decode as it opens.
  */
 export default function ShippedLog({ items, merged }: ShippedLogProps) {
   const max = Math.max(...items.map((item) => item.added));
 
   return (
-    <figure>
-      <figcaption className="mb-5 text-xs font-bold tracking-widest text-silver uppercase">
-        What I shipped
-      </figcaption>
-      <Reveal as="ol" stagger={0.08} y={8} className="grid gap-6">
+    <div>
+      <ol className="grid gap-6">
         {items.map((item, i) => {
           const share = Math.max(0.04, Math.sqrt(item.added / max));
           return (
@@ -43,7 +40,7 @@ export default function ShippedLog({ items, merged }: ShippedLogProps) {
                     {item.files === 1 ? "file" : "files"}
                   </p>
                 </div>
-                <ShippedBar share={share} />
+                <ShippedBar share={share} delay={0.1 + i * 0.08} />
                 <p className="mt-3 text-sm leading-relaxed text-silver">{item.detail}</p>
                 <p className="mt-2 text-xs font-bold tracking-widest text-silver tabular-nums">
                   <span className="sr-only">Commits: </span>
@@ -60,10 +57,10 @@ export default function ShippedLog({ items, merged }: ShippedLogProps) {
             </li>
           );
         })}
-      </Reveal>
+      </ol>
       <p className="mt-6 text-xs font-bold tracking-widest text-silver uppercase">
-        {merged}
+        {merged} · source private, hashes from its history
       </p>
-    </figure>
+    </div>
   );
 }

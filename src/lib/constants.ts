@@ -54,22 +54,28 @@ export const SECTION_IDS = {
   work: "work",
   experience: "experience",
   build: "how-i-build",
-  beyond: "beyond-the-screen",
   why: "why-i-build",
   contact: "contact",
 } as const;
 
-/** Navigation entries in page order. `index` matches the 01–09 section numbering. */
+/**
+ * Navigation entries in page order. `index` matches the section numbering (01–08). Kept to the
+ * few places a visitor jumps to: sections without their own entry light up the entry they sit
+ * under (see NAV_PARENT).
+ */
 export const NAV_LINKS = [
   { id: SECTION_IDS.about, index: "02", label: "About" },
   { id: SECTION_IDS.work, index: "03", label: "Work" },
-  { id: SECTION_IDS.building, index: "04", label: "Building" },
   { id: SECTION_IDS.experience, index: "05", label: "Experience" },
   { id: SECTION_IDS.build, index: "06", label: "How I Build" },
-  { id: SECTION_IDS.beyond, index: "07", label: "Beyond" },
-  { id: SECTION_IDS.why, index: "08", label: "Why I Build" },
-  { id: SECTION_IDS.contact, index: "09", label: "Contact" },
+  { id: SECTION_IDS.contact, index: "08", label: "Contact" },
 ] as const;
+
+/** Sections with no nav entry, mapped to the entry that stays lit while they are on screen. */
+export const NAV_PARENT: Readonly<Record<string, string>> = {
+  [SECTION_IDS.building]: SECTION_IDS.work,
+  [SECTION_IDS.why]: SECTION_IDS.build,
+};
 
 /** The navbar's call to action: Aditya's CV (Google Drive viewer, opens in a new tab). */
 export const NAV_CTA = {
