@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import BatSwarm from "@/animations/bats/BatSwarm";
 import SmoothScroll from "@/animations/lenis/SmoothScroll";
 import WebTransition from "@/animations/web/WebTransition";
 import Navbar from "@/components/navigation/Navbar";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll>
           <Navbar />
           <WebTransition />
+          <BatSwarm />
           {children}
         </SmoothScroll>
       </body>
