@@ -978,6 +978,16 @@ main[tabindex="-1"]:focus {
 }
 
 /*
+ * Web Crawler spider (experience/HangingSpider): pulled up above its card's top edge until GSAP
+ * drops it. Scoped like Reveal, so everyone else sees it hanging still.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-spider] {
+    transform: translateY(-100%);
+  }
+}
+
+/*
  * Case-study screenshot (Screen): the ink slab is hidden by default and only covers the frame
  * when GSAP will wipe it away (scripting on, motion allowed).
  */

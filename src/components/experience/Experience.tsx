@@ -1,4 +1,5 @@
 import Reveal from "@/animations/gsap/Reveal";
+import Collaborations from "@/components/experience/Collaborations";
 import Section from "@/components/layout/Section";
 import ExternalLink from "@/components/ui/ExternalLink";
 import FactList from "@/components/ui/FactList";
@@ -80,6 +81,8 @@ export default function Experience() {
           </li>
         ))}
       </ol>
+
+      <Collaborations />
     </Section>
   );
 }
