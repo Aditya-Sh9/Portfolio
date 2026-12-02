@@ -6,7 +6,7 @@ export type SkillGroup = {
 
 /**
  * Grouped, never rated: no bars, levels or percentages. Sources: CV skills plus the stacks
- * documented for SOLACE, Lexium and Pulse. Names must match `data/tech.ts` to get a logo and
+ * documented for SOLACE, Lexium and Cursus. Names must match `data/tech.ts` to get a logo and
  * `data/projects.ts` stacks to show which projects use them.
  */
 export const SKILL_GROUPS: readonly SkillGroup[] = [

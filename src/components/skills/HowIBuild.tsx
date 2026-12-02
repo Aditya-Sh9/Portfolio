@@ -8,7 +8,7 @@ import { CORE_FOUNDATIONS, SKILL_GROUPS } from "@/data/skills";
 import { techFor } from "@/data/tech";
 import { SECTION_IDS } from "@/lib/constants";
 
-/** Names of the projects whose stack lists this technology exactly, e.g. "SOLACE · Pulse". */
+/** Names of the projects whose stack lists this technology exactly, e.g. "SOLACE · Cursus". */
 function usedIn(name: string) {
   return PROJECTS.filter((project) => project.stack.includes(name))
     .map((project) => project.title)

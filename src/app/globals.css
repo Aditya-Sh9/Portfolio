@@ -160,7 +160,7 @@ html {
 
 /*
  * A faint wash of the active accent across a project's title panel, so its identity reads at
- * a glance (Pulse blue, SOLACE and Lexium red). The same token at low alpha, not a new colour.
+ * a glance (Cursus blue, SOLACE and Lexium red). The same token at low alpha, not a new colour.
  */
 .panel-tint {
   background-image: linear-gradient(

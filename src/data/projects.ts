@@ -60,7 +60,7 @@ export const SOLACE: ActiveProject = {
   highlight: "gold",
   links: {
     github: "https://github.com/Aditya-Sh9/Solace",
-    live: "https://solace-frontend-yk6x.vercel.app",
+    live: "https://at-solace.vercel.app",
   },
   role: "Design and development, end to end",
   team: "Solo",
@@ -114,9 +114,10 @@ export const LEXIUM: Project = {
   hasCaseStudy: true,
 };
 
-export const PULSE: Project = {
-  slug: "pulse",
-  title: "Pulse",
+// Renamed from Pulse (2026-12-02): repo, live URL and slug moved with it.
+export const CURSUS: Project = {
+  slug: "cursus",
+  title: "Cursus",
   category: "Project Management Platform",
   description:
     "A full-stack task management platform for teams to organize, track and collaborate on projects, with real-time updates, team messaging, analytics dashboards, role-based access control, and Board, List, Table and Calendar views.",
@@ -132,8 +133,8 @@ export const PULSE: Project = {
   accent: "blue",
   highlight: "gold",
   links: {
-    github: "https://github.com/Aditya-Sh9/Pulse",
-    live: "https://pulse-sigma-amber.vercel.app/",
+    github: "https://github.com/Aditya-Sh9/Cursus",
+    live: "https://getcursus.vercel.app/",
   },
   role: "Design and development, end to end",
   team: "Solo",
@@ -141,4 +142,4 @@ export const PULSE: Project = {
 };
 
 /** Selected Work order. */
-export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, PULSE];
+export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS];
