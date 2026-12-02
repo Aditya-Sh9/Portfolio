@@ -2,8 +2,9 @@ import { gsap } from "@/animations/gsap";
 
 /**
  * The first-load bat swarm: a stream of bats swoops in from the top-left corner, dives, and
- * sweeps out past the bottom-right corner in about a second. Plain silhouettes only (no emblem
- * or logo). Canvas 2D, one frame loop on gsap.ticker (shared with Lenis), never touches layout.
+ * sweeps out past the bottom-right corner in about a second and a half. Plain silhouettes only
+ * (no emblem or logo). Canvas 2D, one frame loop on gsap.ticker (shared with Lenis), never
+ * touches layout.
  *
  * Every bat follows the same curve (SWOOP, in viewport fractions), each in its own lane beside
  * it. The lanes fan out mid-flight so the stream fills the screen, and bats swell as they pass
@@ -31,10 +32,10 @@ type Rgb = [number, number, number];
 type Point = [number, number];
 
 const MAX_DPR = 2;
-/** Launch window and flight time, in seconds: the whole swarm is over in ~1s. */
-const LAUNCH = 0.3;
-const FLIGHT_MIN = 0.55;
-const FLIGHT_SPREAD = 0.2;
+/** Launch window and flight time, in seconds: the whole swarm is over in ~1.5s. */
+const LAUNCH = 0.4;
+const FLIGHT_MIN = 0.85;
+const FLIGHT_SPREAD = 0.3;
 
 /**
  * The swoop as a cubic Bezier in viewport fractions: in from beyond the top-left corner, a
@@ -53,38 +54,100 @@ function bezier(t: number, w: number, h: number): { at: Point; dir: Point } {
   const at = (i: 0 | 1) =>
     u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i];
   const slope = (i: 0 | 1) =>
-    3 * u * u * (p1[i] - p0[i]) + 6 * u * t * (p2[i] - p1[i]) + 3 * t * t * (p3[i] - p2[i]);
+    3 * u * u * (p1[i] - p0[i]) +
+    6 * u * t * (p2[i] - p1[i]) +
+    3 * t * t * (p3[i] - p2[i]);
   return { at: [at(0) * w, at(1) * h], dir: [slope(0) * w, slope(1) * h] };
 }
 
-type Segment = { to: [number, number]; via?: [number, number] };
+type Segment = { to: Point; via?: Point };
+/** One wingbeat frame: the right half's outline, plus the joints the finger bones run between. */
+type Pose = { half: Segment[]; wrist: Point; d4: Point; d5: Point };
 
 /**
- * One wing's outline from the crown of the head to the tail, for x >= 0, in a unit box about
- * 2 wide. `lift` (-1 down, +1 up) raises the wing: the further out a point, the more it moves.
+ * The right half's skeleton at rest, in a unit box about 2 wide (head up, x >= 0). The wing is
+ * a real bat's: an arm from shoulder to wrist, then a hand of long fingers fanning from the
+ * wrist, d3 forming the wing tip and d4, d5 splitting the membrane behind it.
  */
-function halfBat(lift: number): Segment[] {
-  const up = (x: number, y: number, k: number): [number, number] => [x, y - k * lift];
-  return [
-    { to: [0.05, -0.29] }, // ear tip
-    { to: [0.085, -0.13] },
-    { to: [0.16, -0.12] }, // shoulder
-    { via: up(0.38, -0.27, 0.25), to: up(0.58, -0.2, 0.32) }, // forearm to wrist
-    { to: up(1, -0.3, 0.55) }, // wing tip
-    // The trailing edge: three deep scallops between the finger bones.
-    { via: up(0.9, 0.0, 0.48), to: up(0.8, 0.2, 0.44) },
-    { via: up(0.66, 0.12, 0.34), to: up(0.52, 0.33, 0.28) },
-    { via: up(0.38, 0.2, 0.16), to: up(0.22, 0.3, 0.08) },
-    { to: [0.1, 0.25] },
-    { to: [0, 0.38] }, // tail
-  ];
+const SHOULDER: Point = [0.11, -0.1];
+const WRIST: Point = [0.42, -0.21];
+const D3: Point = [1, -0.04];
+const D4: Point = [0.7, 0.21];
+const D5: Point = [0.43, 0.29];
+const KNEE: Point = [0.13, 0.25];
+const HEAD: Point = [0, -0.17];
+
+/** `p` rotated about `o` by `a` radians, positive = upwards for the right wing (y points down). */
+function rotate(p: Point, o: Point, a: number): Point {
+  const dx = p[0] - o[0];
+  const dy = p[1] - o[1];
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return [o[0] + dx * c + dy * s, o[1] - dx * s + dy * c];
 }
 
-const HEAD: [number, number] = [0, -0.15];
+/**
+ * A curve control point for the chord a->b, pushed sideways by `k` of its length: positive
+ * bows to the left of travel (up, for an edge running outwards), negative makes a scallop.
+ */
+function bow(a: Point, b: Point, k: number): Point {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  return [(a[0] + b[0]) / 2 + dy * k, (a[1] + b[1]) / 2 - dx * k];
+}
+
+/**
+ * The bat at `phase` of its wingbeat (radians). The arm swings from the shoulder and the hand
+ * from the wrist a beat later, so the wing bends at the wrist and the tips whip through the
+ * widest arc. The hand half-folds on the upstroke (as bats do, to cut drag) and the span
+ * narrows at the top and bottom of the stroke, where the wing tilts away from the viewer.
+ */
+function batPose(phase: number): Pose {
+  const lift = Math.sin(phase);
+  // The upstroke rises higher than the downstroke falls.
+  const arm = lift * (lift > 0 ? 0.42 : 0.24);
+  const hand = arm + 0.3 * Math.sin(phase - 0.9);
+  const fold = 1 - 0.18 * Math.max(0, Math.cos(phase));
+  const span = 1 - 0.14 * lift * lift;
+  const wrist = rotate(WRIST, SHOULDER, arm);
+  const narrow = (x: number, y: number): Point => [
+    SHOULDER[0] + (x - SHOULDER[0]) * span,
+    y,
+  ];
+  const finger = (p: Point): Point => {
+    const q = rotate(p, WRIST, hand);
+    return narrow(
+      wrist[0] + (q[0] - WRIST[0]) * fold,
+      wrist[1] + (q[1] - WRIST[1]) * fold,
+    );
+  };
+  const w = narrow(wrist[0], wrist[1]);
+  const d3 = finger(D3);
+  const d4 = finger(D4);
+  const d5 = finger(D5);
+  return {
+    wrist: w,
+    d4,
+    d5,
+    half: [
+      { via: [0.045, -0.2], to: [0.095, -0.33] }, // inner edge of the ear, splayed out
+      { via: [0.14, -0.25], to: [0.115, -0.16] }, // back of the ear
+      { via: [0.115, -0.12], to: SHOULDER },
+      { via: bow(SHOULDER, w, 0.16), to: w }, // forearm
+      { via: bow(w, d3, 0.06), to: d3 }, // hand, out to the wing tip
+      // The membrane between the fingers: deep concave scallops, sharp at each finger tip.
+      { via: bow(d3, d4, -0.5), to: d4 },
+      { via: bow(d4, d5, -0.45), to: d5 },
+      { via: bow(d5, KNEE, -0.3), to: KNEE },
+      { via: [0.15, 0.31], to: [0.165, 0.39] }, // leg, down to the foot claw
+      { to: [0.135, 0.36] },
+      { via: [0.06, 0.3], to: [0, 0.31] }, // tail membrane: a shallow notch between the feet
+    ],
+  };
+}
 
 /** Traces the whole silhouette: the right wing head-to-tail, then the mirror back up. */
-function traceBat(ctx: CanvasRenderingContext2D, lift: number) {
-  const half = halfBat(lift);
+function traceBat(ctx: CanvasRenderingContext2D, { half }: Pose) {
   ctx.beginPath();
   ctx.moveTo(HEAD[0], HEAD[1]);
   for (const s of half) {
@@ -99,6 +162,18 @@ function traceBat(ctx: CanvasRenderingContext2D, lift: number) {
     else ctx.lineTo(-from[0], from[1]);
   }
   ctx.closePath();
+}
+
+/** The two finger bones behind the wing tip, both wings: only worth drawing on big bats. */
+function traceBones(ctx: CanvasRenderingContext2D, { wrist, d4, d5 }: Pose) {
+  ctx.beginPath();
+  for (const tip of [d4, d5]) {
+    const via = bow(wrist, tip, 0.05);
+    for (const s of [1, -1]) {
+      ctx.moveTo(s * wrist[0], wrist[1]);
+      ctx.quadraticCurveTo(s * via[0], via[1], s * tip[0], tip[1]);
+    }
+  }
 }
 
 function readColor(name: string, fallback: Rgb): Rgb {
@@ -185,12 +260,18 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
       const length = Math.hypot(dir[0], dir[1]) || 1;
       const swell = Math.sin(Math.PI * q); // 0 at the corners, 1 mid-flight
       // Lanes fan out mid-flight; near bats get wider lanes (parallax).
-      const spread = bat.lane * laneWidth * (0.35 + 0.65 * swell) * (1.4 - bat.depth * 0.8);
+      const spread =
+        bat.lane * laneWidth * (0.35 + 0.65 * swell) * (1.4 - bat.depth * 0.8);
       const sx = at[0] - (dir[1] / length) * spread;
       const sy =
         at[1] + (dir[0] / length) * spread + Math.sin(t * 9 + bat.phase) * 5 * unit;
       const scale = (bat.size * unit * (0.7 + 0.8 * swell)) / 2;
-      if (sx + scale * 2 < 0 || sx - scale * 2 > width || sy + scale < 0 || sy - scale > height) {
+      if (
+        sx + scale * 2 < 0 ||
+        sx - scale * 2 > width ||
+        sy + scale < 0 ||
+        sy - scale > height
+      ) {
         continue;
       }
 
@@ -198,9 +279,12 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
       ctx!.globalAlpha = clamp01(p / 0.08) * clamp01((1 - p) / 0.08);
       ctx!.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * sx, dpr * sy);
       // Bank into the dive: tilt part of the way towards the direction of travel.
-      ctx!.rotate(0.45 * Math.atan2(dir[1], dir[0]) + bat.roll + Math.sin(t * 5 + bat.phase) * 0.12);
+      ctx!.rotate(
+        0.45 * Math.atan2(dir[1], dir[0]) + bat.roll + Math.sin(t * 5 + bat.phase) * 0.12,
+      );
 
-      traceBat(ctx!, 0.75 * Math.sin(bat.phase + t * Math.PI * 2 * bat.flapHz));
+      const pose = batPose(bat.phase + t * Math.PI * 2 * bat.flapHz);
+      traceBat(ctx!, pose);
       ctx!.fillStyle = mix(ink, steel, haze * 0.9);
       ctx!.fill();
       if (haze < 0.6) {
@@ -208,6 +292,12 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
         ctx!.strokeStyle = `rgb(${silver.join(",")})`;
         ctx!.lineWidth = 1.2 / scale;
         ctx!.stroke();
+        // Finger bones, half as bright as the rim, once a bat is big enough to show them.
+        if (scale > 40) {
+          ctx!.globalAlpha *= 0.5;
+          traceBones(ctx!, pose);
+          ctx!.stroke();
+        }
       }
     }
     ctx!.globalAlpha = 1;
