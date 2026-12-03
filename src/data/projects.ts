@@ -9,6 +9,8 @@ export type Project = {
   /** Optional one-line hook, shown where a project is featured. */
   tagline?: string;
   description: string;
+  /** Phrases of `description` lifted for skimmers (exact substrings; one or two). */
+  marks?: readonly string[];
   period: string;
   status: "In active development" | "Live";
   stack: readonly string[];
@@ -36,11 +38,15 @@ export const SOLACE: ActiveProject = {
     "You’re not imagining it. There’s more to how you feel — and maybe a pattern in it.",
   description:
     "An emotionally intelligent AI wellness companion that helps you notice the quiet, hard-to-name things — low energy, brain fog, mood swings — and surfaces honest, non-clinical patterns in your own data, without ever diagnosing or prescribing.",
+  marks: ["emotionally intelligent AI wellness companion", "non-clinical patterns in your own data"],
   period: "May 2026 — Present",
   status: "In active development",
   stack: [
     "Next.js",
     "TypeScript",
+    "GSAP",
+    "Lenis",
+    "Tiptap",
     "Express",
     "FastAPI",
     "scikit-learn",
@@ -50,28 +56,28 @@ export const SOLACE: ActiveProject = {
     "Gemini API",
   ],
   facts: [
-    { value: "149", label: "Automated tests" },
+    { value: "182", label: "Automated tests" },
     { value: "3", label: "Deployed services" },
   ],
   accent: "red",
   highlight: "gold",
   links: {
     github: "https://github.com/Aditya-Sh9/Solace",
-    live: "https://solace-frontend-yk6x.vercel.app",
+    live: "https://at-solace.vercel.app",
   },
   role: "Design and development, end to end",
   team: "Solo",
   hasCaseStudy: true,
-  // Source: the SOLACE repo state.md (2026-09-24): Phase 5 sub-phase 5a (encrypted journal
-  // backend) is done, the journal UI is not. It stays a labelled roadmap, never a card headline.
+  // Source: the SOLACE README (2026-10-24): Phases 0–6 are done, Phase 7 is next but not
+  // started (so no phase is `current`). It stays a labelled roadmap, never a card headline.
   phases: [
     { number: 0, name: "Monorepo, deploy pipeline, Supabase", done: true },
     { number: 1, name: "Auth + animated onboarding", done: true },
     { number: 2, name: "Daily check-in + dashboard", done: true },
     { number: 3, name: "Rule engine + Gemini insights", done: true },
     { number: 4, name: "Personal ML pattern model", done: true },
-    { number: 5, name: "Encrypted journal", done: false, current: true },
-    { number: 6, name: "Women’s wellness section", done: false },
+    { number: 5, name: "Encrypted journal", done: true },
+    { number: 6, name: "Cycle-aware wellness section", done: true },
     { number: 7, name: "Polish, accessibility, docs, deploy hardening", done: false },
   ],
 };
@@ -82,6 +88,7 @@ export const LEXIUM: Project = {
   category: "Legal Services Marketplace",
   description:
     "A full-stack marketplace connecting citizens with verified legal professionals, covering the whole journey from finding a provider and booking a consultation to filing a case, tracking it, leaving a review and releasing the escrowed payment.",
+  marks: ["connecting citizens with verified legal professionals", "escrowed payment"],
   period: "Apr 2026 — May 2026",
   status: "Live",
   // Stack per the Lexium README, plus Docker (confirmed by Aditya, 2026-09-20).
@@ -111,12 +118,14 @@ export const LEXIUM: Project = {
   hasCaseStudy: true,
 };
 
-export const PULSE: Project = {
-  slug: "pulse",
-  title: "Pulse",
+// Renamed from Pulse (2026-12-02): repo, live URL and slug moved with it.
+export const CURSUS: Project = {
+  slug: "cursus",
+  title: "Cursus",
   category: "Project Management Platform",
   description:
     "A full-stack task management platform for teams to organize, track and collaborate on projects, with real-time updates, team messaging, analytics dashboards, role-based access control, and Board, List, Table and Calendar views.",
+  marks: ["real-time updates", "role-based access control"],
   period: "Feb 2026 — Apr 2026",
   status: "Live",
   stack: ["MongoDB", "Express", "React", "Node.js", "Firebase", "Socket.io"],
@@ -129,8 +138,8 @@ export const PULSE: Project = {
   accent: "blue",
   highlight: "gold",
   links: {
-    github: "https://github.com/Aditya-Sh9/Pulse",
-    live: "https://pulse-sigma-amber.vercel.app/",
+    github: "https://github.com/Aditya-Sh9/Cursus",
+    live: "https://getcursus.vercel.app/",
   },
   role: "Design and development, end to end",
   team: "Solo",
@@ -138,4 +147,4 @@ export const PULSE: Project = {
 };
 
 /** Selected Work order. */
-export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, PULSE];
+export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS];

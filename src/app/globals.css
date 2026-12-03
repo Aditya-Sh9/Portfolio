@@ -160,7 +160,7 @@ html {
 
 /*
  * A faint wash of the active accent across a project's title panel, so its identity reads at
- * a glance (Pulse blue, SOLACE and Lexium red). The same token at low alpha, not a new colour.
+ * a glance (Cursus blue, SOLACE and Lexium red). The same token at low alpha, not a new colour.
  */
 .panel-tint {
   background-image: linear-gradient(
@@ -978,6 +978,16 @@ main[tabindex="-1"]:focus {
 }
 
 /*
+ * Web Crawler spider (experience/HangingSpider): pulled up above its card's top edge until GSAP
+ * drops it. Scoped like Reveal, so everyone else sees it hanging still.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-spider] {
+    transform: translateY(-100%);
+  }
+}
+
+/*
  * Case-study screenshot (Screen): the ink slab is hidden by default and only covers the frame
  * when GSAP will wipe it away (scripting on, motion allowed).
  */
@@ -999,5 +1009,33 @@ main[tabindex="-1"]:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Disclosure (components/ui/Disclosure.tsx): the body fades and settles in as it opens, and a
+ * ShippedLog's size bars fill from zero inside it. Transform and opacity only; reduced motion
+ * shows both in their final state.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .disclosure-body {
+    animation: disclosure-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  details[open] .shipped-fill {
+    animation: shipped-fill 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes disclosure-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shipped-fill {
+  from {
+    transform: scaleX(0);
   }
 }

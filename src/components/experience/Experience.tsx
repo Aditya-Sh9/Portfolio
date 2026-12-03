@@ -1,7 +1,9 @@
 import Reveal from "@/animations/gsap/Reveal";
+import Collaborations from "@/components/experience/Collaborations";
 import Section from "@/components/layout/Section";
 import ExternalLink from "@/components/ui/ExternalLink";
 import FactList from "@/components/ui/FactList";
+import Marked from "@/components/ui/Marked";
 import TagList from "@/components/ui/TagList";
 import { EXPERIENCE } from "@/data/experience";
 import { SECTION_IDS } from "@/lib/constants";
@@ -14,7 +16,7 @@ export default function Experience() {
         {EXPERIENCE.map((entry) => (
           <li key={entry.id}>
             <Reveal>
-              <article className="panel-cut grid border-2 border-steel bg-charcoal transition-colors duration-150 hover:border-interactive lg:grid-cols-12">
+              <article className="panel-cut grid border-2 border-steel bg-charcoal lg:grid-cols-12">
                 <div className="@container relative isolate flex flex-col overflow-hidden border-b-2 border-steel bg-ink p-6 md:p-8 lg:col-span-5 lg:border-r-2 lg:border-b-0">
                   <div
                     aria-hidden
@@ -54,7 +56,7 @@ export default function Experience() {
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <p className="max-w-xl leading-relaxed text-silver">
-                          {highlight}
+                          <Marked text={highlight} marks={entry.marks} />
                         </p>
                       </li>
                     ))}
@@ -80,6 +82,8 @@ export default function Experience() {
           </li>
         ))}
       </ol>
+
+      <Collaborations />
     </Section>
   );
 }

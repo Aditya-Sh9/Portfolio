@@ -29,13 +29,20 @@ export default function ProjectLinks({
       </li>
       {hasCaseStudy && showCaseStudy && (
         <li>
+          {/* `data-card-link`: a linked SpotlightCard sends clicks on its body here, and its
+              hover lights this button so the card says where it goes. */}
           <WebLink
             href={`/projects/${slug}`}
             direction="next"
-            className={LINK_STYLES.secondary}
+            data-card-link
+            className={`${LINK_STYLES.secondary} group-hover/card:border-interactive group-hover/card:text-bone`}
           >
             Case study
-            <ArrowUpRight aria-hidden size={14} className="text-interactive" />
+            <ArrowUpRight
+              aria-hidden
+              size={14}
+              className="text-interactive transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
+            />
           </WebLink>
         </li>
       )}

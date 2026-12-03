@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import Reveal from "@/animations/gsap/Reveal";
 import SectionMotion from "@/animations/gsap/SectionMotion";
 
-/** The page is numbered like a comic: the hero is 01, Contact is 09. */
-const TOTAL = "09";
+/** The page is numbered like a comic: the hero is 01, Contact is 08. */
+const TOTAL = "08";
 
 /** The caption tab that sits on each section's top edge, like a comic caption box. */
 const TAB =

@@ -1,10 +1,40 @@
 "use client";
 
-import { useRef, type ComponentPropsWithoutRef, type PointerEvent } from "react";
+import {
+  useRef,
+  type ComponentPropsWithoutRef,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
-type SpotlightCardProps = Omit<ComponentPropsWithoutRef<"div">, "onPointerMove"> & {
+type SpotlightCardProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "onPointerMove" | "onClick"
+> & {
   as?: "div" | "article";
+  /**
+   * Makes the whole card a click target for one link inside it, marked `data-card-link`.
+   * The glow reads as "this card is clickable", so a card that has a primary link should honour
+   * that. The link stays the one real, focusable link (keyboard and screen readers use it as
+   * is); clicks on other links or controls, and clicks that end a text selection, are left alone.
+   */
+  linked?: boolean;
 };
+
+function followCardLink(event: MouseEvent<HTMLElement>) {
+  if (event.button !== 0) return;
+  const target = event.target as HTMLElement;
+  if (target.closest("a, button, summary, input, textarea, select, label")) return;
+  if (window.getSelection()?.toString()) return;
+  const link = event.currentTarget.querySelector<HTMLAnchorElement>("[data-card-link]");
+  if (!link) return;
+  // Modifier clicks keep their meaning (new tab / window) on the real link.
+  if (event.metaKey || event.ctrlKey || event.shiftKey) {
+    window.open(link.href, "_blank", "noopener");
+    return;
+  }
+  link.click();
+}
 
 /**
  * A card that catches a soft light under the pointer: a faint wash across the face and a
@@ -22,6 +52,7 @@ type SpotlightCardProps = Omit<ComponentPropsWithoutRef<"div">, "onPointerMove">
 export default function SpotlightCard({
   as: Tag = "div",
   className = "",
+  linked = false,
   children,
   ...rest
 }: SpotlightCardProps) {
@@ -45,7 +76,8 @@ export default function SpotlightCard({
     <Tag
       {...rest}
       onPointerMove={follow}
-      className={`spotlight relative isolate ${className}`}
+      onClick={linked ? followCardLink : undefined}
+      className={`spotlight relative isolate ${linked ? "group/card cursor-pointer" : ""} ${className}`}
     >
       {children}
       <span aria-hidden className="spotlight-layer spotlight-wash" />

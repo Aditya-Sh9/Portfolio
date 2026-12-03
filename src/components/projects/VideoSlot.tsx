@@ -12,7 +12,8 @@ type VideoSlotProps = {
 
 /**
  * The case study's walkthrough video. With `src` it is a plain <video> with controls that loads
- * nothing until played (`preload="none"`) and never autoplays. Without it, a placeholder of the
+ * nothing until played (`preload="none"`) and never autoplays. It loops once played, so it never
+ * stops on the video's blank last frame. Without it, a placeholder of the
  * same 16:9 size, so the layout does not move when the real video arrives.
  */
 export default function VideoSlot({ src, poster, title }: VideoSlotProps) {
@@ -24,6 +25,7 @@ export default function VideoSlot({ src, poster, title }: VideoSlotProps) {
             {src ? (
               <video
                 controls
+                loop
                 playsInline
                 preload="none"
                 poster={poster}

@@ -23,7 +23,7 @@ export default function Contact() {
   return (
     <Section
       id={SECTION_IDS.contact}
-      index="09"
+      index="08"
       title="Contact"
       titleStyle="label"
       compact

@@ -2,6 +2,7 @@ import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import ProjectLinks from "@/components/projects/ProjectLinks";
 import FactList from "@/components/ui/FactList";
+import Marked from "@/components/ui/Marked";
 import SpotlightCard from "@/components/ui/spotlight-card";
 import TagList from "@/components/ui/TagList";
 import { PROJECTS } from "@/data/projects";
@@ -10,7 +11,7 @@ import { SECTION_IDS } from "@/lib/constants";
 /** What each project is and why it matters; technical depth lives in the case studies. */
 export default function SelectedWork() {
   return (
-    <Section id={SECTION_IDS.work} index="04" title="Selected Work">
+    <Section id={SECTION_IDS.work} index="03" title="Selected Work">
       <ol className="mt-10 grid gap-10">
         {PROJECTS.map((project, i) => {
           // Alternate the title panel's side. DOM order stays title-first for readers.
@@ -31,6 +32,7 @@ export default function SelectedWork() {
                   data-accent={project.accent}
                   data-highlight={project.highlight}
                   data-cut={flipped ? "tr" : "tl"}
+                  linked={project.hasCaseStudy}
                   className="panel-cut grid border-2 border-steel bg-charcoal md:grid-cols-12"
                 >
                   <div
@@ -66,7 +68,7 @@ export default function SelectedWork() {
 
                   <div className="p-6 md:col-span-7 md:p-8 lg:col-span-8">
                     <p className="max-w-xl leading-relaxed text-silver">
-                      {project.description}
+                      <Marked text={project.description} marks={project.marks} />
                     </p>
                     <div className="mt-8">
                       <FactList facts={project.facts} variant="project" />
