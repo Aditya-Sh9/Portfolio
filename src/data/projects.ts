@@ -146,5 +146,32 @@ export const CURSUS: Project = {
   hasCaseStudy: true,
 };
 
+// Figures measured with the repo's tools/benchmark.py on v1.1.0 (2026-12-10).
+export const RECASTER: Project = {
+  slug: "recaster",
+  title: "Recaster",
+  category: "Windows File Utility",
+  description:
+    "An offline Windows tray app: hold Shift over any file to convert it, shrink it for WhatsApp or Discord, or edit it, without uploading anything. It idles at 73 MB of memory and turns a one-minute 1080p video into a Discord-ready file in 3.8 seconds.",
+  marks: ["hold Shift over any file", "without uploading anything"],
+  period: "Dec 2026",
+  status: "Live",
+  stack: ["Python", "PySide6", "FFmpeg", "Pillow", "PDFium", "PyInstaller"],
+  facts: [
+    { value: "231", label: "Conversion routes" },
+    { value: "132", label: "Automated tests" },
+    { value: "73", label: "MB memory at idle" },
+  ],
+  accent: "blue",
+  highlight: "gold",
+  links: {
+    github: "https://github.com/Aditya-Sh9/Recaster",
+    live: "https://getrecaster.vercel.app/",
+  },
+  role: "Design and development, end to end",
+  team: "Solo",
+  hasCaseStudy: false,
+};
+
 /** Selected Work order. */
-export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS];
+export const PROJECTS: readonly Project[] = [SOLACE, RECASTER, LEXIUM, CURSUS];
