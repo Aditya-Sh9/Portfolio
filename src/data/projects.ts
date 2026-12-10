@@ -179,4 +179,4 @@ export const RECASTER: Project = {
 };
 
 /** Selected Work order. */
-export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS, RECASTER];
+export const PROJECTS: readonly Project[] = [SOLACE, RECASTER, LEXIUM, CURSUS];
