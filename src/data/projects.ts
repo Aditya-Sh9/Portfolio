@@ -1,4 +1,4 @@
-export type ProjectAccent = "red" | "blue" | "bone";
+export type ProjectAccent = "red" | "blue" | "bone" | "green" | "amber";
 /** Secondary highlight (5%). Maps to `data-highlight`; both values are existing palette tokens. */
 export type ProjectHighlight = "gold" | "bone";
 
@@ -22,6 +22,8 @@ export type Project = {
   /** Case-study at-a-glance strip; shown only when set. */
   role?: string;
   team?: string;
+  /** A key the product is built around (Recaster: Shift). Drawn as a small keycap on its panel. */
+  keycap?: string;
   /** Flip to true when `/projects/<slug>` exists (build step 10); the link is hidden until then. */
   hasCaseStudy: boolean;
 };
@@ -135,8 +137,8 @@ export const CURSUS: Project = {
     { value: "4", label: "Task views" },
     { value: "10", label: "Test workspaces" },
   ],
-  accent: "blue",
-  highlight: "gold",
+  accent: "amber",
+  highlight: "bone",
   links: {
     github: "https://github.com/Aditya-Sh9/Cursus",
     live: "https://getcursus.vercel.app/",
@@ -146,5 +148,35 @@ export const CURSUS: Project = {
   hasCaseStudy: true,
 };
 
+// Windows tray app, v1.1.0 released 2026-12-10. Facts: 132 pytest tests and 73 MB idle (repo README,
+// measured with tools/benchmark.py), no networking import anywhere in src/.
+export const RECASTER: Project = {
+  slug: "recaster",
+  title: "Recaster",
+  category: "Windows Desktop App",
+  tagline: "Hold Shift over a file to convert or share it.",
+  description:
+    "A free Windows tray app for the moment a file won’t open, upload or send because it’s the wrong type or too big. Hold Shift over it in File Explorer to convert it, shrink it for WhatsApp or Discord, or edit it, all offline on your own PC.",
+  marks: ["Hold Shift over it in File Explorer", "all offline on your own PC"],
+  period: "Dec 2026",
+  status: "Live",
+  stack: ["Python", "PySide6", "FFmpeg", "pypdfium2", "Windows UI Automation"],
+  facts: [
+    { value: "132", label: "Automated tests" },
+    { value: "73", label: "MB memory at idle" },
+    { value: "0", label: "Network calls" },
+  ],
+  accent: "green",
+  highlight: "bone",
+  keycap: "Shift",
+  links: {
+    github: "https://github.com/Aditya-Sh9/Recaster",
+    live: "https://getrecaster.vercel.app",
+  },
+  role: "Design and development, end to end",
+  team: "Solo",
+  hasCaseStudy: true,
+};
+
 /** Selected Work order. */
-export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS];
+export const PROJECTS: readonly Project[] = [SOLACE, LEXIUM, CURSUS, RECASTER];

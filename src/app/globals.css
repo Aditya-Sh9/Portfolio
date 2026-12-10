@@ -18,6 +18,10 @@
   --color-hero-red: #e3262e;
   --color-hero-blue: #1769d1;
   --color-hero-gold: #d6a72c;
+
+  /* Recaster's own accent: its "go" green (Patina), from the app's progress and success states. */
+  --color-hero-green: #4fc29b;
+  --color-hero-amber: #e8a23a;
 }
 
 /*
@@ -46,6 +50,22 @@
 
 [data-accent="blue"] {
   --accent: var(--color-hero-blue);
+}
+
+/* A bright accent, like white: dark text on its fills and a softer wash. */
+[data-accent="green"] {
+  --accent: var(--color-hero-green);
+  --on-accent: var(--color-ink);
+  --tint: 12%;
+  --halftone: 70%;
+}
+
+/* Cursus's lamplight amber: bright, so dark text on fills and a softer wash. */
+[data-accent="amber"] {
+  --accent: var(--color-hero-amber);
+  --on-accent: var(--color-ink);
+  --tint: 12%;
+  --halftone: 70%;
 }
 
 /* White is the brightest colour on the page, so it gets dark text on fills and softer washes. */
@@ -972,7 +992,8 @@ main[tabindex="-1"]:focus {
     transform: translateY(8px);
   }
 
-  [data-arch-label] {
+  [data-arch-label],
+  [data-arch-badge] {
     opacity: 0;
   }
 }

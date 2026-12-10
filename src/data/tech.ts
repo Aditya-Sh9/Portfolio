@@ -34,6 +34,10 @@ const TECH: Record<string, Tech> = {
   "Firebase Authentication": { icons: ["firebase"] },
   WordPress: { icons: ["wordpress"] },
 
+  // Desktop
+  Python: { icons: ["python"] },
+  PySide6: { label: "PySide6 (Qt)", icons: ["qt"] },
+
   // Data
   MongoDB: { icons: ["mongodb"] },
   PostgreSQL: { icons: ["postgresql"] },

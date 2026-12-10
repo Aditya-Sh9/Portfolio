@@ -1,0 +1,304 @@
+export const sections = [
+  { index: "01", title: "Overview" },
+  { index: "02", title: "What it does" },
+  { index: "03", title: "What it deliberately doesn’t do" },
+  { index: "04", title: "Architecture" },
+  { index: "05", title: "Key decisions" },
+  { index: "06", title: "Challenges" },
+  { index: "07", title: "Quality and safety" },
+  { index: "08", title: "Shipping it" },
+  { index: "09", title: "What I learned" },
+];
+
+<VideoSlot
+  src="/projects/recaster/walkthrough.mp4"
+  poster="/projects/recaster/walkthrough-poster.webp"
+  title="The 36-second launch video: the wrong-format problem, hold Shift and pick, the formats it covers, the small toolbox, sharing, and the download."
+/>
+
+<CaseSection index="01" title={sections[0].title}>
+
+Recaster is a Windows tray app that converts, shrinks and edits files without leaving File Explorer. Hold Shift over a file, a small tabbed popup appears next to it with only the choices that make sense for that file, and one click saves the result beside the original. Pictures (including HEIC), video, audio, PDFs, Office documents, Markdown and data files all work, and everything runs on your own PC.
+
+It’s a solo project, now at v1.1.0, with a per-user installer, a portable zip, offline guides, and its own download page.
+
+### Why I built it
+
+For the moment a file won’t open, upload or send because it’s the wrong type or too big: a form that only takes JPG, an application that needs a PDF, a video too big to share. The usual answer is an upload site or a heavy converter app. I wanted the fix to be where the file already is.
+
+### Who it’s for
+
+Anyone on Windows 11 who keeps running into the wrong format, without wanting to learn a tool, create an account, or upload personal files to a stranger’s server.
+
+### My role
+
+I designed and built all of it: the app, its look and icon, the installer and release process, the offline guides, the download page, and the launch video.
+
+</CaseSection>
+
+<CaseSection index="02" title={sections[1].title} layout="wide">
+
+<Screen
+  lead
+  src="/projects/recaster/site-hero-v11.webp"
+  width={2000}
+  height={1250}
+  sizes="(min-width: 1152px) 1120px, 100vw"
+  label="Fig. 01"
+  caption="The download page, with a live demo of the popup running on made-up files."
+  alt="The Recaster download page in its dark theme: the headline Hold Shift over a file to convert or share it, a Download for Windows button, and an interactive demo of a Downloads window with three files."
+/>
+
+<Feature
+  index="02"
+  title="Hold Shift, pick what you need"
+  image={{
+    src: "/projects/recaster/demo-pick-v11.webp",
+    width: 1084,
+    height: 780,
+    alt: "The Recaster popup open over Holiday-clip.mp4, showing its type and size, the tabs Most used, Convert and Share, and four numbered buttons: Discord, WhatsApp, GIF and MP3.",
+  }}
+>
+
+A tap does nothing; the popup appears once Shift has been held for a moment. It is split into tabs (Most used, Convert, Share, Edit, Info), so only a few buttons show at a time, and the first tab learns what you pick most. Each button shows a number, so Shift and a digit picks it from the keyboard.
+
+</Feature>
+
+<Feature
+  index="03"
+  title="Progress you can cancel"
+  reverse
+  image={{
+    src: "/projects/recaster/demo-progress-v11.webp",
+    width: 1084,
+    height: 780,
+    alt: "The popup mid-conversion: Holiday-clip.mp4 being prepared for Discord with a green progress bar, a couple of seconds left, and a Cancel button.",
+  }}
+>
+
+A green bar shows how long is left, and Cancel is always there. Cancelling stops the converter and deletes the half-written file, so nothing is left behind.
+
+</Feature>
+
+<Feature
+  index="04"
+  title="Ready to paste"
+  image={{
+    src: "/projects/recaster/demo-done-v11.webp",
+    width: 1084,
+    height: 780,
+    alt: "The popup's done card: Copied, press Ctrl+V to send, 184 MB to 17.8 MB, with Show in folder and Open file buttons.",
+  }}
+>
+
+Share presets size the file for WhatsApp, Discord (under 19 MB), Twitter or email, strip location and camera details, and put it on the clipboard. The result is also saved beside the original, which is never touched.
+
+</Feature>
+
+<Screen
+  src="/projects/recaster/site-tools-v11.webp"
+  width={1600}
+  height={443}
+  sizes="(min-width: 1152px) 1120px, 100vw"
+  label="Fig. 05"
+  caption="More than converting: sharing, size limits, PDF tools, trim, resize and rotate, metadata removal, audio and batches."
+  alt="Nine tool cards from the download page: Share, Under a size, PDF tools, Trim, Resize and rotate, Remove metadata, MP3, Many at once, and Shift and a number."
+/>
+
+<Note>Screenshots are from the download page’s interactive demo, which uses made-up files. Nothing on this page comes from a real person’s files.</Note>
+
+</CaseSection>
+
+<CaseSection index="03" title={sections[2].title}>
+
+No uploads, no account, no telemetry. No network code at all: nothing in the source imports a networking library, and the “Check for updates” menu item only opens the GitHub releases page in your browser.
+
+It never overwrites or edits your original, and shows no video previews: only pictures get a tiny local thumbnail. It doesn’t log keys either. It reads the Shift and Esc state and registers the number keys only while the popup is on screen, with no keyboard hook.
+
+</CaseSection>
+
+<CaseSection index="04" title={sections[3].title} layout="wide">
+
+One per-user Windows process, plus short-lived helpers:
+
+<ArchitectureDiagram
+  core="tray"
+  nodes={[
+    { id: "menu", label: "Right-click client", detail: "Short-lived process", layer: "client", tag: "Shell" },
+    { id: "tray", label: "Recaster tray process", detail: "Python + PySide6", layer: "core", tag: "Desktop app" },
+    { id: "explorer", label: "File Explorer", detail: "UI Automation + Shell COM", layer: "external", tag: "Windows" },
+    { id: "engines", label: "Conversion engines", detail: "FFmpeg, Pillow, pypdfium2, Pandoc", layer: "service", tag: "Engines" },
+    { id: "office", label: "Microsoft Office", detail: "Private COM instance", layer: "external" },
+    { id: "data", label: "Local settings", detail: "JSON in %LOCALAPPDATA%", layer: "data", tag: "Storage" },
+  ]}
+  edges={[
+    { from: "menu", to: "tray", label: "Named pipe", kind: "async" },
+    { from: "tray", to: "explorer", label: "Which file is here?", kind: "sync" },
+    { from: "tray", to: "engines", label: "Argument-list subprocess", kind: "sync" },
+    { from: "tray", to: "office", label: "COM, macros off", kind: "sync" },
+    { from: "tray", to: "data", label: "Atomic writes", kind: "sync" },
+  ]}
+/>
+
+- A 25 ms timer watches the Shift key. While it is held, a background thread asks Explorer which file is under the pointer, and the main thread draws the popup.
+- Conversions run in bounded thread pools, in separate pools for light, media and Office work, so a long video never blocks a quick picture.
+- The optional right-click menu starts a client that forwards the job to the running instance over a per-user named pipe, so twenty selected files become one batch.
+
+### From Shift to file
+
+<Flow
+  stages={[
+    { nodes: [{ name: "Shift held", detail: "Two key-state checks every 25 ms" }] },
+    { nodes: [{ name: "Find the file", detail: "UI Automation hit test, about 14 ms" }] },
+    { nodes: [{ name: "Show the popup", detail: "Only allow-listed choices" }] },
+    { nodes: [{ name: "Convert", detail: "Worker pool, cancellable" }] },
+    { nodes: [{ name: "Save a copy", detail: "New file, original untouched" }] },
+  ]}
+/>
+
+### Stack
+
+<Spec
+  items={[
+    { label: "App", value: "Python 3.10, PySide6 (Qt 6), Windows UI Automation, Shell COM, named pipes" },
+    { label: "Converters", value: "FFmpeg, Pillow and pillow-heif, pypdfium2, Pandoc (optional), Microsoft Office via COM (optional)" },
+    { label: "Release", value: "PyInstaller, Inno Setup per-user installer, portable zip, SHA-256 checksums" },
+    { label: "Site", value: "A static download page on Vercel, with a demo that runs on made-up files" },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="05" title={sections[4].title} layout="wide">
+
+<DecisionGrid>
+  <Decision
+    n="01"
+    title="Offline, with no networking code at all"
+    why="A file converter sees personal files, so the strongest promise is that nothing can leave the PC. Instead of a setting that is off by default, the source simply has no networking library, which anyone can verify by searching it."
+    tradeoff="No update checker. The tray menu only opens the releases page, so users update by hand."
+  />
+  <Decision
+    n="02"
+    title="Always write a new file"
+    why="Outputs are reserved with an exclusive create, so two jobs can never claim the same name and nothing is overwritten. Failed or cancelled jobs delete their partial output. Moving the original to the Recycle Bin is an option that is off by default."
+    tradeoff="Disk fills a little faster, since every conversion leaves a copy beside the original."
+  />
+  <Decision
+    n="03"
+    title="No keyboard hook"
+    why="Quick picks use a hot key that is registered only while the pick list is on screen and released in every other state. The app reads Shift and Esc, never what you type."
+    tradeoff="Only nine buttons on a tab can have a number."
+  />
+  <Decision
+    n="04"
+    title="PDFium instead of PyMuPDF"
+    why="PyMuPDF is AGPL-licensed, which does not fit an MIT project. I swapped in pypdfium2 for PDF to picture and text, kept pages the same size, and checked that text extraction matched on test documents."
+    tradeoff="PDF to Word is text only."
+  />
+  <Decision
+    n="05"
+    title="A per-user install with no admin rights"
+    why="Everything goes under the user’s own profile and the HKCU registry, so the installer never asks for an administrator password and cannot touch the rest of the system."
+    tradeoff="The binaries are not code-signed, so Windows SmartScreen warns on first download. The download page walks through it and publishes a checksum to verify."
+  />
+  <Decision
+    n="06"
+    title="A tiny hot path"
+    why="The thing that runs constantly is two key-state checks every 25 ms. Popup widgets are pooled and reused, heavy libraries load only when first needed, and every cache is bounded, so an idle Recaster stays light."
+  />
+</DecisionGrid>
+
+</CaseSection>
+
+<CaseSection index="06" title={sections[5].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "Finding the right file, fast",
+      body: "Explorer’s accessibility tree often returns the list or the group instead of the file under the pointer, and the lookup has to feel instant. I added a fallback that tests the container’s items against the pointer with a few pixels of slack, and ruled out walking the whole tree. The lookup now takes about 14 ms at the median on real Explorer windows.",
+    },
+    {
+      title: "Two coordinate systems on a scaled screen",
+      body: "Windows UI Automation wants physical pixels while Qt widgets use logical ones, so on a scaled display the lookup kept hitting the wrong spot. Mixing them was the whole bug. The app is DPI-aware, converts in one place, and the test scripts do the same.",
+    },
+    {
+      title: "A popup you can reach but that never steals focus",
+      body: "The popup is placed flush against the file so the pointer can travel from file to popup without leaving the hover zone, it never takes keyboard focus, and it hides instantly when the pointer leaves both. Getting that to feel right took several rounds of tuning the timings, down to a 175 ms fade in and 125 ms out.",
+    },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="07" title={sections[6].title}>
+
+<FactList
+  variant="project"
+  facts={[
+    { value: "132", label: "Automated tests" },
+    { value: "0", label: "Network calls" },
+    { value: "4,020", label: "Simulated hovers" },
+  ]}
+/>
+
+### Testing
+
+- 132 pytest tests, no GUI needed: the routing table and allow-list, path validation, the pipe’s message schema, settings sanitising, and real runs on generated files for the share limits, size targets, metadata removal and PDF tools.
+- A documentation test fails if a setting is added without its description.
+- On v1.0, memory was checked over 4,020 simulated hovers driving the real app: private memory went from 65.3 MB to 69.8 MB and stayed flat over the last 2,000.
+
+### Speed
+
+Measured on a Ryzen 7 laptop with an RTX 5060, on generated test files:
+
+<Spec
+  items={[
+    { label: "Idle", value: "73 MB of memory, 0.2% of one CPU core" },
+    { label: "Popup", value: "Built in 0.34 ms at the median, 0.47 ms at the 95th percentile" },
+    { label: "Video", value: "1 minute of 1080p, 60.6 MB to 17.7 MB for Discord in 3.8 seconds" },
+    { label: "PDF", value: "10-page scan, 10.9 MB to 0.6 MB in 0.7 seconds" },
+    { label: "Batch", value: "100 images to WebP in 11.9 seconds" },
+  ]}
+/>
+
+### Safety
+
+- Everything untrusted is validated twice: file paths (no network paths, streams or links out of the folder), the named pipe’s messages (exact keys, size cap, per-user access), and saved settings.
+- No shell is ever used: converters get argument lists, FFmpeg is limited to local files, and Pandoc runs sandboxed.
+- Office files open read-only in a private instance with macros force-disabled, and the watchdog only ever stops the process Recaster started.
+- The release build scans every file for the builder’s user name and paths before it will finish.
+
+<Note>Known limits: it works in File Explorer and the Desktop only, on Windows only, PDF to Word keeps the text only, and Word, Excel and PowerPoint need Microsoft Office installed.</Note>
+
+</CaseSection>
+
+<CaseSection index="08" title={sections[7].title}>
+
+Version 1.0.0 shipped on 8 December 2026 and 1.1.0, which added the tabs, share presets, size limits and PDF tools, on 10 December. Each release has an installer, a portable zip, checksums, a Friendly guide for users and a Technical guide (architecture, data flow and threat model) that ship inside the download. The source is public under the MIT licence.
+
+I also built the download page, with a demo of the real popup on made-up files, and the 36-second launch video at the top of this page.
+
+</CaseSection>
+
+<CaseSection index="09" title={sections[8].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "A desktop app is mostly edge cases",
+      body: "Explorer views, scaling, hidden extensions, Desktop versus folders, and files that vanish mid-job all behave differently. Most of the time went into what happens around the happy path.",
+    },
+    {
+      title: "Privacy is easier to prove than to promise",
+      body: "Having no network code at all, plus a build step that fails on personal paths, is a stronger claim than a policy, and it is something anyone can check.",
+    },
+    {
+      title: "Shipping includes everything around the app",
+      body: "The installer, the unsigned-download explanation, the guides, the page and the video took as much care as the code, and they are what a new user actually meets first.",
+    },
+  ]}
+/>
+
+</CaseSection>

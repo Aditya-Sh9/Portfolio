@@ -2,6 +2,7 @@ import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import ProjectLinks from "@/components/projects/ProjectLinks";
 import FactList from "@/components/ui/FactList";
+import Keycap from "@/components/ui/Keycap";
 import Marked from "@/components/ui/Marked";
 import SpotlightCard from "@/components/ui/spotlight-card";
 import TagList from "@/components/ui/TagList";
@@ -55,6 +56,11 @@ export default function SelectedWork() {
                     <p className="mt-4 text-xs font-bold tracking-widest text-silver uppercase">
                       {project.category}
                     </p>
+                    {project.keycap && (
+                      <div className="mt-5">
+                        <Keycap label={project.keycap} />
+                      </div>
+                    )}
                     <div className="mt-auto pt-8">
                       <p className="flex items-center gap-3 text-xs font-bold tracking-widest text-bone uppercase">
                         <span aria-hidden className="h-2 w-2 bg-highlight" />

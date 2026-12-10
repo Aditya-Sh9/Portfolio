@@ -2,6 +2,7 @@ import { ArrowDown, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import ProjectLinks from "@/components/projects/ProjectLinks";
 import FactList from "@/components/ui/FactList";
+import Keycap from "@/components/ui/Keycap";
 import type { Project } from "@/data/projects";
 
 export type CaseSectionLink = { index: string; title: string };
@@ -57,6 +58,11 @@ export default function CaseStudyHeader({
           {title}
         </h1>
         <div aria-hidden data-hero="rule" className="mt-6 h-2 w-24 bg-accent" />
+        {project.keycap && (
+          <div data-hero="rule" className="mt-6">
+            <Keycap label={project.keycap} />
+          </div>
+        )}
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">

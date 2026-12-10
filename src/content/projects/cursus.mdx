@@ -1,61 +1,341 @@
-<CaseSection index="01" title="Overview">
+export const sections = [
+  { index: "01", title: "Overview" },
+  { index: "02", title: "What it does" },
+  { index: "03", title: "Path, Rank, Relay" },
+  { index: "04", title: "Architecture" },
+  { index: "05", title: "Key decisions" },
+  { index: "06", title: "Challenges" },
+  { index: "07", title: "Quality and safety" },
+  { index: "08", title: "From Pulse to Cursus" },
+  { index: "09", title: "What I learned" },
+];
 
-Cursus (formerly Pulse) is a comprehensive, full-stack task management application built to help teams organize, track, and collaborate on projects efficiently. It features a modern, responsive UI with real-time updates and role-based access control.
+<CaseSection index="01" title={sections[0].title}>
 
-It solves the problem of scattered team communication and delayed task updates by providing a unified, real-time workspace. It’s built for software development units, remote organizations, project managers, and freelance collaborative teams.
+Cursus (formerly Pulse) is a real-time task workspace for small teams. It brings project boards, direct messaging, notifications and a gamified leaderboard into one app, with permissions enforced on the server and in the database rules, not just in the interface.
+
+It’s a solo project. All planned modules are built: four synchronised project views, drag-and-drop boards with in-column ordering, recurring and dependent tasks, file attachments, messaging with read receipts, XP seasons, and an analytics dashboard.
+
+### Why I built it
+
+Teams that work remotely often lose track of who is doing what. Traditional task trackers are slow to reflect a change, so people end up asking in chat what has already happened. I wanted the delay between “something changed” and “the team knows” to disappear, with chat and tasks in the same place.
+
+### Who it’s for
+
+Software teams, remote organisations, project managers, student project groups and freelance collaborators.
+
+### My role
+
+I designed and built Cursus end to end: the product and its identity, the React front end, the Express and Socket.io back end, the Firestore security rules, the test suites, and the rebrand from Pulse.
 
 </CaseSection>
 
-<CaseSection index="02" title="What it does">
+<CaseSection index="02" title={sections[1].title} layout="wide">
 
-- **Role-based access control** — distinct roles (Admin, Member, and more) with specific permissions, for data security and a proper workflow.
-- **Real-time updates** — powered by Socket.io, so changes show up instantly across all connected clients without refreshing.
-- **Interactive task board** — Kanban-styled, drag-and-drop task management.
-- **Multiple views** — switch between Board, List, Table, and Calendar.
-- **Authentication** — secure sign-up and login managed via Firebase.
-- **Invitations and email notifications** — admins can invite peers securely by email, with automated updates for important actions through Nodemailer.
-- **Team messaging and analytics** — messaging over websockets, and Recharts dashboards driven by live backend metrics.
+<Screen
+  lead
+  src="/projects/cursus/dash-20261210.webp"
+  width={2000}
+  height={1250}
+  sizes="(min-width: 1152px) 1120px, 100vw"
+  label="Fig. 01"
+  caption="The workspace home: totals, a due-versus-completed trend, the status split and open tasks per member."
+  alt="The Cursus dashboard in its dark amber theme: four metric cards for total tasks, completion rate, tasks completed and in progress, an area chart of tasks due over seven days, and a donut chart of status distribution."
+/>
+
+<Feature
+  index="02"
+  title="Boards that update live"
+  image={{
+    src: "/projects/cursus/board-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Cursus board view for a project called Website relaunch, with To do, In progress and Complete columns of task cards showing priority, labels, due dates and assignees, and a blocked badge on one card.",
+  }}
+>
+
+A Kanban board with native drag and drop between columns and reordering inside them. Every card has a status menu too, so the board works from a keyboard or a phone. Changes show up for everyone without a refresh.
+
+The same project also opens as a List, a Calendar and a Table, with filters for status, priority, assignee and label, and saved views.
+
+</Feature>
+
+<Feature
+  index="03"
+  title="A task has a whole life"
+  reverse
+  image={{
+    src: "/projects/cursus/drawer-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Cursus task drawer open on Build hero and pricing sections, showing assignee, priority, due date, status, labels, a description, a blocked-by dropdown, subtasks with progress, and a comments thread.",
+  }}
+>
+
+Subtasks with progress, labels, due dates, priorities, attachments, @mentions in comments and a per-task activity history. A task can repeat daily, weekly or monthly, and can be blocked by other tasks, which stops it being completed until they are done.
+
+</Feature>
+
+<Feature
+  index="04"
+  title="Every view of the same work"
+  image={{
+    src: "/projects/cursus/calendar-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Cursus calendar view for December 2026, with task pills placed on their due dates.",
+  }}
+>
+
+The calendar and table are projections of the same live data, so a change in one appears in the others. A command palette (`Ctrl+K`) searches tasks, projects, spaces and people.
+
+</Feature>
+
+<Feature
+  index="05"
+  title="Chat where the work is"
+  reverse
+  image={{
+    src: "/projects/cursus/messages-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "A Cursus direct-message thread with a teammate: unread badges on the member list, message bubbles, and a Seen receipt under the last message.",
+  }}
+>
+
+Direct messages over Socket.io with unread counts, read receipts (“Seen”), typing indicators and paginated history.
+
+</Feature>
+
+<Feature
+  index="06"
+  title="XP, with rules"
+  image={{
+    src: "/projects/cursus/leaderboard-v2-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Cursus Hall of Fame leaderboard: a season summary with total XP, the current leader and your own standing, an amber, silver and copper podium showing each member as a share of the lead, and a live XP activity ticker.",
+  }}
+>
+
+Ten XP for each completed task, awarded by the server to the assignee, under a daily cap so it can’t be farmed. Admins can adjust XP, and closing a season archives the standings and resets the board. The board shows season totals, who is in the lead and where you stand, with a progress bar for every member measured against the leader, and a live ticker of who earned what.
+
+</Feature>
+
+<Feature
+  index="07"
+  title="An audit trail for admins"
+  reverse
+  image={{
+    src: "/projects/cursus/activity-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Cursus audit log listing workspace activity such as tasks created and tasks completed with the XP awarded, with filters for search, action type and user.",
+  }}
+>
+
+Every important action is written to an audit log that only admins can read, with filters for action type and person. Admins also manage the team, invite people by email, and remove members, which unassigns their tasks.
+
+</Feature>
+
+<Note>Screenshots are from a local copy of the app running on demo data for a fictional six-person team. No real people, accounts or workspaces appear here.</Note>
 
 </CaseSection>
 
-<CaseSection index="03" title="Architecture">
+<CaseSection index="03" title={sections[2].title}>
+
+The product is organised around three ideas, and the rebrand was built on them.
+
+- **Path** — see the route to done: four views, subtasks and dependencies.
+- **Rank** — progress is recognised: XP, the daily cap, seasons and standings.
+- **Relay** — nothing gets lost between people: direct messages, notifications and a daily email digest.
+
+</CaseSection>
+
+<CaseSection index="04" title={sections[3].title} layout="wide">
+
+Identity, live workspace data, logs and files each live where they fit best:
 
 <ArchitectureDiagram
   core="api"
   nodes={[
-    { id: "client", label: "React 19 + Vite", detail: "Protected routes via React Router", layer: "client" },
-    { id: "api", label: "Express API", detail: "Socket.io", layer: "core" },
-    { id: "db", label: "MongoDB Atlas", detail: "Tasks, messages, workspaces", layer: "data" },
-    { id: "auth", label: "Firebase Authentication", detail: "Identity", layer: "auth" },
+    { id: "client", label: "React 19 + Vite", detail: "Vercel", layer: "client" },
+    { id: "api", label: "Express 5 API + Socket.io", detail: "Node.js 22", layer: "core" },
+    { id: "fs", label: "Cloud Firestore", detail: "Users, tasks, projects, seasons", layer: "data" },
+    { id: "mongo", label: "MongoDB", detail: "Messages and the audit log", layer: "data" },
+    { id: "auth", label: "Firebase Authentication", detail: "Identity and tokens", layer: "auth" },
+    { id: "store", label: "Cloud Storage", detail: "Attachments", layer: "external" },
   ]}
   edges={[
-    { from: "client", to: "api", label: "REST", kind: "sync" },
-    { from: "api", to: "client", label: "Socket.io broadcast", kind: "async" },
-    { from: "api", to: "db", kind: "sync" },
-    { from: "api", to: "auth", label: "Firebase Admin SDK", kind: "auth" },
+    { from: "client", to: "api", label: "REST + sockets", kind: "sync" },
+    { from: "api", to: "client", label: "Socket.io events", kind: "async" },
+    { from: "fs", to: "client", label: "Live listener updates", kind: "async" },
+    { from: "api", to: "fs", label: "Transactions", kind: "sync" },
+    { from: "api", to: "mongo", label: "Mongoose", kind: "sync" },
+    { from: "client", to: "auth", label: "Sign-in", kind: "auth" },
+    { from: "client", to: "store", label: "Uploads", kind: "sync" },
   ]}
 />
 
-- The server verifies incoming requests using the Firebase Admin SDK.
-- Real-time events, such as moving a task to a different column, trigger an immediate Socket.io broadcast to every connected user.
-- Cursus pairs an external identity provider (Firebase Authentication) with MongoDB Atlas, which holds persistent task logic, message tracking, and workspace structure.
+- The front end subscribes to Firestore for tasks, projects and members, and keeps an authenticated Socket.io connection for chat. Status changes and board moves apply optimistically and are reconciled when the server confirms them.
+- Express verifies the Firebase ID token on every request and every socket connection, including a revocation check, so a removed member loses access immediately.
+- Logic that must not be forged runs on the server inside Firestore transactions.
 
-</CaseSection>
+### When someone completes a task
 
-<CaseSection index="04" title="Challenges">
+<Flow
+  stages={[
+    { nodes: [{ name: "Status change", detail: "PATCH to the API" }] },
+    { nodes: [{ name: "Check blockers", detail: "Dependencies must be done" }] },
+    { nodes: [{ name: "Award XP", detail: "Capped per day" }] },
+    { nodes: [{ name: "Spawn the next", detail: "If the task repeats" }] },
+    { nodes: [{ name: "Broadcast", detail: "Listeners update everyone" }] },
+  ]}
+/>
 
-- **Real-time state management** — synchronizing complex socket events across multiple distributed browsers at once, without introducing duplication loops.
-- **Dual-database abstraction** — linking Firebase identity state into MongoDB’s schema maps reliably.
-- **Complex UI rendering** — handling intense drag-and-drop reordering at the DOM level without sacrificing frame rates.
-
-</CaseSection>
-
-<CaseSection index="05" title="Stack">
+### Stack
 
 <Spec
   items={[
-    { label: "Frontend", value: "React 19, Vite, Tailwind CSS v4, Framer Motion, Recharts, @hello-pangea/dnd, Socket.io-client, Firebase Authentication" },
-    { label: "Backend", value: "Node.js and Express.js, MongoDB (Mongoose), Socket.io, Firebase Admin SDK, Nodemailer, Node-cron" },
+    { label: "Frontend", value: "React 19, React Router 7, Vite, Tailwind CSS v4, GSAP, Recharts, @hello-pangea/dnd, Lucide, Socket.io client" },
+    { label: "Backend", value: "Node.js 22, Express 5, Socket.io, Firebase Admin SDK, Mongoose, Nodemailer, node-cron, Helmet, express-rate-limit" },
+    { label: "Data", value: "Cloud Firestore, MongoDB, Cloud Storage, Firebase Authentication" },
+    { label: "Testing", value: "Firebase Emulator Suite, @firebase/rules-unit-testing, Playwright, axe-core, ESLint" },
+    { label: "Deploy", value: "Vercel (frontend), Firebase and MongoDB (data)" },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="05" title={sections[4].title} layout="wide">
+
+<DecisionGrid>
+  <Decision
+    n="01"
+    title="Split the data by how it behaves"
+    why="Users, tasks and projects need live listeners, so they live in Firestore. Chat messages and the audit log are append-heavy and queried by conversation and time, so they live in MongoDB. Files go to Cloud Storage and identity to Firebase Authentication."
+    tradeoff="Two databases to run and a consistent identity layer to maintain, so the user is always derived from the verified token."
+  />
+  <Decision
+    n="02"
+    title="Status and XP belong to the server"
+    why="Firestore lets clients write directly, and an early version allowed people to raise their own XP or make themselves admin. Status, completion and XP now change only through a server transaction, and the security rules forbid clients from writing those fields."
+    tradeoff="A status change takes a round trip, so the interface applies it optimistically and reconciles afterwards."
+  />
+  <Decision
+    n="03"
+    title="Rules in the database, not just the interface"
+    why="Permissions are enforced twice: in the API and in the Firestore and Storage rules. Clients can’t change their own role or XP, can’t read other people’s notifications, and can only upload into their own folder."
+  />
+  <Decision
+    n="04"
+    title="XP you can’t farm"
+    why="Each completion is recorded, there is a daily cap, and a task that is reopened gives back the cap headroom it used. That stops throwaway self-assigned tasks and repeated re-completion."
+    tradeoff="More bookkeeping on every status change, which is why it runs inside a transaction."
+  />
+  <Decision
+    n="05"
+    title="Confirm email addresses everywhere"
+    why="New email and password accounts must confirm their address. The API, the sockets and the database rules all enforce it, so the confirmation screen can’t be bypassed. Google sign-ins are already verified."
+  />
+  <Decision
+    n="06"
+    title="Accessible by default"
+    why="Drag and drop has a keyboard and touch alternative, dialogs trap focus, charts have data-table versions, and motion respects reduced-motion settings. Key dashboard pages pass an automated WCAG 2.2 AA scan."
+  />
+</DecisionGrid>
+
+</CaseSection>
+
+<CaseSection index="06" title={sections[5].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "Trustworthy business logic in a client-heavy app",
+      body: "Because clients write to Firestore directly, the early version let users raise their own XP or promote themselves. I moved status, XP and recurrence into server-side transactions and wrote rules that forbid clients from touching those fields.",
+    },
+    {
+      title: "Real-time state without flicker or duplicates",
+      body: "Optimistic updates, Firestore listeners and socket events all describe the same change. I track pending changes and reconcile them when the server confirms, so cards don’t jump or double up.",
+    },
+    {
+      title: "Fair gamification",
+      body: "Stopping XP farming, for example through throwaway tasks or repeated re-completion, led to per-completion XP records and a daily cap that is restored correctly when a task is reopened.",
+    },
+    {
+      title: "Two databases, one identity",
+      body: "Identity and live workspace data sit in Firebase while chat and the audit log sit in MongoDB. Every layer derives the user from the verified token, and sockets never trust an identity sent by the client.",
+    },
+    {
+      title: "Dense screens for every kind of user",
+      body: "Drag and drop, dialogs and data-heavy views had to work by keyboard, with a screen reader and on a phone. That meant focus management, alternative controls and dedicated mobile layouts.",
+    },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="07" title={sections[6].title}>
+
+<FactList
+  variant="project"
+  facts={[
+    { value: "57", label: "Security-rule tests" },
+    { value: "52", label: "API tests" },
+    { value: "62", label: "Browser checks" },
+  ]}
+/>
+
+### Testing
+
+- 57 tests run against the Firebase Emulator Suite and cover privilege escalation, XP tampering, impersonation and upload restrictions.
+- 52 API tests cover authentication, XP awarding and caps, dependencies, recurrence, seasons, messaging and cascading deletes.
+- 62 browser checks run with Playwright as both an admin and an employee, including phone-sized layouts.
+- Automated WCAG 2.2 AA scans of the main dashboard pages report no serious or critical issues.
+
+### Safety
+
+- Helmet headers, strict CORS and rate limiting on the API, and a token revocation check on every request and socket.
+- Users can’t change their own role or XP, write server-owned task fields, read other people’s notifications or upload outside their own folder.
+- Sockets take the sender’s identity from the verified token, never from the message.
+
+</CaseSection>
+
+<CaseSection index="08" title={sections[7].title}>
+
+Cursus started life as Pulse and was renamed on 2 December 2026. The name comes from Rome: the *cursus honorum* was the ordered ladder of offices you climbed, which fits XP, ranks and seasons, and the *cursus publicus* was the state’s relay of messengers, which fits real-time chat and notifications.
+
+The rebrand covered the name, the mark (steps climbing to a dot for “done”), a lowercase wordmark set in Fraunces, and a dark “lamplight relay” palette of umber, parchment and amber across the whole site, including the landing page. Copy follows one voice: calm, confident and lightly dry. “Done. +10 XP.” rather than “Crushing it!”.
+
+<Screen
+  src="/projects/cursus/landing-20261210.webp"
+  width={2000}
+  height={1250}
+  sizes="(min-width: 1152px) 1120px, 100vw"
+  label="Fig. 08"
+  caption="The Cursus landing page after the rebrand."
+  alt="The Cursus landing page: a dark umber background, the headline Climb together with together in amber, a short description, an Open your dashboard button and a staircase-shaped board preview."
+/>
+
+</CaseSection>
+
+<CaseSection index="09" title={sections[8].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "Never trust the client, even your own",
+      body: "If a field matters, such as XP or status, only the server should be able to write it. Rules in the database are what make that true, not a hidden button.",
+    },
+    {
+      title: "Real-time is mostly reconciliation",
+      body: "Getting data to arrive instantly is the easy part. Making optimistic changes, listeners and socket events agree with each other is the real work.",
+    },
+    {
+      title: "Test the rules like code",
+      body: "Running the security rules against an emulator, with tests that try to cheat, caught problems that clicking around never would.",
+    },
   ]}
 />
 

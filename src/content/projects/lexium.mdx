@@ -1,67 +1,365 @@
-<CaseSection index="01" title="Overview">
+export const sections = [
+  { index: "01", title: "Overview" },
+  { index: "02", title: "What it does" },
+  { index: "03", title: "Case lifecycle and escrow" },
+  { index: "04", title: "Architecture" },
+  { index: "05", title: "Key decisions" },
+  { index: "06", title: "Challenges" },
+  { index: "07", title: "Honest limits" },
+  { index: "08", title: "What I learned" },
+];
 
-Lexium is a full-stack legal services marketplace designed to connect citizens with verified legal professionals such as advocates, mediators, arbitrators, notaries, document writers, and tax consultants.
+<CaseSection index="01" title={sections[0].title}>
 
-The platform supports the complete journey from discovering a professional and booking a consultation to filing a case, tracking its progress, completing the service, leaving a review, and releasing the associated payment.
+Lexium is a legal services marketplace that connects citizens with verified legal professionals: advocates, mediators, arbitrators, notaries, document writers and tax consultants. It covers the whole journey, from finding a professional and booking a consultation to filing a case, tracking its progress, leaving a review, and releasing the payment held in escrow.
 
-</CaseSection>
+It is a solo, full-stack project with three separate dashboards, one for each kind of user.
 
-<CaseSection index="02" title="Three roles">
+### Why I built it
 
-The platform is built around three distinct roles: citizens, legal professionals, and administrators.
+Finding a lawyer is opaque. You can’t easily tell who is genuine, what the fee will be, or what is happening with your matter once you’ve paid. I wanted a place where every professional is checked by a person, fees are public up front, and each case has a visible record from filing to resolution.
 
-- **Citizens** can browse approved professionals, view their profiles and services, book consultations, file and track cases, and submit reviews.
-- **Providers** have their own dashboard for managing incoming cases, appointments, active cases, profiles, reviews, and earnings.
-- **Administrators** supervise the platform by approving providers, managing users, monitoring cases and transactions, and controlling the release of escrowed payments.
+### Who it’s for
 
-</CaseSection>
+Citizens who need legal help, and the professionals who serve them. A third role, the administrator, keeps the marketplace honest.
 
-<CaseSection index="03" title="Case lifecycle and escrow">
+### My role
 
-A major part of Lexium is its case lifecycle and escrow system. When a citizen files a case, it moves through defined stages such as pending, under review, in progress, awaiting documents, resolved, and closed, with timeline entries recording important updates.
-
-Once a consultation is completed, the associated payment enters escrow and can only be released by an administrator after the linked case reaches an eligible resolved or closed state.
-
-</CaseSection>
-
-<CaseSection index="04" title="Compliance and performance">
-
-- **Providers** get performance badges and leaderboard ranking, compliance notices and guidance, and a transparent earnings ledger alongside their dashboard analytics.
-- **Administrators** handle complaint moderation and resolution, and can escalate issues with warnings, earnings deductions, or escrow holds. They also have leaderboard and performance analytics, and audit trails for all compliance actions.
+I designed and built it end to end: the data model, the Laravel REST API, the React front end for all three roles, the authentication paths, and the escrow rules.
 
 </CaseSection>
 
-<CaseSection index="05" title="Architecture">
+<CaseSection index="02" title={sections[1].title} layout="wide">
+
+<Screen
+  lead
+  src="/projects/lexium/home-20261210.webp"
+  width={2000}
+  height={1000}
+  sizes="(min-width: 1152px) 1120px, 100vw"
+  label="Fig. 01"
+  caption="The landing page: search by issue, service or city, with an example case record showing what tracking looks like."
+  alt="The Lexium landing page with the headline Find the right lawyer, and see every step of your case, a search box, and an example case record showing a timeline from Filed to Resolved with a fee held in escrow."
+/>
+
+<Feature
+  index="02"
+  title="A directory you can trust"
+  image={{
+    src: "/projects/lexium/providers-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium provider directory with filters for practice area, city, minimum rating and sort order, and cards for advocates showing rating, experience and fee range.",
+  }}
+>
+
+Only providers an administrator has approved appear here. Citizens filter by practice area, city and rating, and every card shows experience and the fee range before any contact is made.
+
+</Feature>
+
+<Feature
+  index="03"
+  title="Services with published prices"
+  reverse
+  image={{
+    src: "/projects/lexium/profile-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "A Lexium provider profile with a Verified badge, rating, specialisation and a list of services such as General Consultation, Contract Drafting and Divorce Petition, each with a price.",
+  }}
+>
+
+A profile lists qualifications, reviews and each service with its price and duration. Filing a case is tied to one of those services, so the quoted fee can’t drift from what the provider published.
+
+</Feature>
+
+<Feature
+  index="04"
+  title="Filing a case"
+  image={{
+    src: "/projects/lexium/booking-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium booking flow, step one of three, with a locked service selection, a description field with a minimum length, and urgency options.",
+  }}
+>
+
+A three-step flow: case details, review and schedule, then confirmation. Validation happens before anything is filed, and the case gets its own reference number.
+
+</Feature>
+
+<Feature
+  index="05"
+  title="The citizen’s view of a case"
+  reverse
+  image={{
+    src: "/projects/lexium/citizen-petitions-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium My Cases page with active cases showing status badges, a Next step panel, a note from the provider, and a link to view details and timeline.",
+  }}
+>
+
+Each case shows its status, the next step, any note from the provider and a full timeline. The citizen never has to ask what is happening.
+
+</Feature>
+
+<Feature
+  index="06"
+  title="The citizen dashboard"
+  image={{
+    src: "/projects/lexium/citizen-dash-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium citizen dashboard with active cases, upcoming consultations, pending reviews and resolved cases, an upcoming consultation card with reschedule and cancel, recent cases and recommended counsel.",
+  }}
+>
+
+Active cases, upcoming consultations, a prompt to review finished work, and a short list of recommended counsel, all on one page.
+
+</Feature>
+
+<Feature
+  index="07"
+  title="The provider’s docket"
+  reverse
+  image={{
+    src: "/projects/lexium/provider-docket-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium provider docket with counts of new requests, open cases and consultations, and an incoming case request card with Accept and Decline buttons.",
+  }}
+>
+
+Incoming requests wait for an explicit accept or decline. Accepting moves the case to review and schedules a consultation automatically.
+
+</Feature>
+
+<Feature
+  index="08"
+  title="A ledger that explains the money"
+  image={{
+    src: "/projects/lexium/provider-ledger-20261210.webp",
+    width: 1600,
+    height: 834,
+    alt: "The Lexium financial ledger with cleared earnings, funds held in escrow and total accrued, above a filterable table of transactions with cleared and in-escrow statuses.",
+  }}
+>
+
+Earnings are split into cleared and held in escrow, with each transaction linked to its case. Providers can see exactly why a sum has not been released yet, and export the ledger as CSV.
+
+</Feature>
+
+<Feature
+  index="09"
+  title="Reputation, earned"
+  reverse
+  image={{
+    src: "/projects/lexium/provider-eminence-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium Eminence page with a tier shield, pinnacle badges and requirement progress bars for pro bono cases, total cases closed and average rating.",
+  }}
+>
+
+Tiers and badges come from closed cases, ratings and pro bono work, with a platform leaderboard for context.
+
+</Feature>
+
+<Feature
+  index="10"
+  title="An administrator’s desk"
+  image={{
+    src: "/projects/lexium/admin-dash-20261210.webp",
+    width: 1600,
+    height: 1075,
+    alt: "The Lexium admin dashboard with platform totals, pending provider applications with Approve and Reject buttons, and recent registrations.",
+  }}
+>
+
+Platform totals, pending provider applications and recent registrations. Nobody becomes visible in the directory until an administrator approves them.
+
+</Feature>
+
+<Feature
+  index="11"
+  title="Money moves only on purpose"
+  reverse
+  image={{
+    src: "/projects/lexium/admin-escrow-20261210.webp",
+    width: 1600,
+    height: 714,
+    alt: "The Lexium escrow management page showing total held, releasable and blocked amounts, and a transaction whose release action is locked because the case is still in progress.",
+  }}
+>
+
+Escrow shows what is held, what can be released and what is blocked, and a locked row says why. The release button only works once the linked case is resolved or closed.
+
+</Feature>
+
+<Note>Screenshots are from a local copy of the app running on demo accounts and seed data. The accounts, cases, names and amounts are fictional. No real people or payments are shown.</Note>
+
+</CaseSection>
+
+<CaseSection index="03" title={sections[2].title}>
+
+Every case moves through a fixed set of statuses, and each change adds a timeline entry:
+
+<Flow
+  stages={[
+    { nodes: [{ name: "Pending", detail: "Filed by the citizen" }] },
+    { nodes: [{ name: "Under review", detail: "Provider accepts" }] },
+    { nodes: [{ name: "In progress", detail: "Or awaiting documents" }] },
+    { nodes: [{ name: "Resolved", detail: "Or closed" }] },
+  ]}
+/>
+
+Payment follows the case:
+
+1. When the provider marks the consultation complete, a transaction is created in **escrow** for the quoted fee.
+2. The provider keeps progressing the case and the citizen sees each step.
+3. Only an administrator can release the funds, and only once the case is **resolved** or **closed**. Any earlier attempt is rejected by the API.
+4. The citizen is then prompted to leave a review, which updates the provider’s rating.
+
+Escrow here is a ledger rule enforced by the API, not a payment gateway. No real money moves (see the limits below).
+
+</CaseSection>
+
+<CaseSection index="04" title={sections[3].title} layout="wide">
 
 <ArchitectureDiagram
   core="api"
   nodes={[
     { id: "client", label: "React 19 + Vite", detail: "Vercel", layer: "client" },
-    { id: "api", label: "Laravel 13 REST API", detail: "Render", layer: "core" },
-    { id: "db", label: "MongoDB Atlas", detail: "Primary database", layer: "data" },
-    { id: "auth", label: "Firebase Authentication", detail: "Separate flow for admins", layer: "auth" },
+    { id: "api", label: "Laravel 13 REST API", detail: "PHP 8.4, Render (Docker)", layer: "core" },
+    { id: "auth", label: "Firebase Authentication", detail: "Citizens and providers", layer: "auth" },
+    { id: "db", label: "MongoDB Atlas", detail: "Users, providers, petitions, appointments, transactions", layer: "data" },
   ]}
   edges={[
-    { from: "client", to: "api", kind: "sync" },
-    { from: "api", to: "db", kind: "sync" },
-    { from: "client", to: "auth", label: "citizen / provider identity", kind: "auth" },
+    { from: "client", to: "api", label: "REST + bearer token", kind: "sync" },
+    { from: "api", to: "db", label: "laravel-mongodb", kind: "sync" },
+    { from: "client", to: "auth", label: "citizen / provider sign-in", kind: "auth" },
+    { from: "api", to: "auth", label: "verifies ID tokens", kind: "auth" },
   ]}
 />
 
-Firebase Authentication handles citizen and provider identity, while administrators use a separate authenticated flow.
+### Three identity paths, one source of truth
 
-</CaseSection>
+- **Citizens** sign in with Firebase. The API verifies the ID token, then creates or loads their record in MongoDB.
+- **Providers** also sign in with Firebase, but register with an onboarding payload and start as **pending**. They can’t reach any provider route until an administrator approves them.
+- **Administrators** don’t use Firebase at all. They log in against a bcrypt hash in MongoDB and receive an opaque random token whose hash is stored with an expiry.
 
-<CaseSection index="06" title="Stack">
+On the front end a protected route checks role and approval state, so a pending provider is sent to a waiting page, a rejected one to a rejection page, and everyone else to their own dashboard.
+
+### Stack
 
 <Spec
   items={[
     { label: "Frontend", value: "React 19, Vite, Tailwind CSS v4, Framer Motion" },
-    { label: "Backend", value: "Laravel 13, PHP 8.2+" },
-    { label: "Database", value: "MongoDB Atlas (via laravel-mongodb)" },
-    { label: "Auth", value: "Firebase Authentication (citizens and providers), separate admin flow" },
+    { label: "Backend", value: "Laravel 13, PHP 8.4, kreait/firebase-php" },
+    { label: "Database", value: "MongoDB Atlas (laravel-mongodb)" },
+    { label: "Auth", value: "Firebase Authentication (citizens, providers), separate admin login" },
     { label: "Tooling", value: "Docker" },
     { label: "Deploy", value: "Vercel (frontend), Render (backend)" },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="05" title={sections[4].title} layout="wide">
+
+<DecisionGrid>
+  <Decision
+    n="01"
+    title="Verify the token, trust nothing else"
+    why="The API takes the user’s identity and email from the verified Firebase token, never from the request body. A valid login with no Lexium record can only create one, and nothing else."
+  />
+  <Decision
+    n="02"
+    title="Approval before visibility"
+    why="Providers start as pending and only approved ones are listed or can act. That puts a human check in front of every professional on the platform."
+    tradeoff="Admins become a bottleneck for onboarding."
+  />
+  <Decision
+    n="03"
+    title="Admins sit outside Firebase"
+    why="Administrator access is the most sensitive, so it uses its own login and token, stored only as a hash with an expiry, and is checked on a separate middleware."
+    tradeoff="A second auth path to maintain, and it is simpler than a standard JWT setup."
+  />
+  <Decision
+    n="04"
+    title="Escrow as a state machine"
+    why="Funds go from escrow to cleared only through an admin action, and only when the case is resolved or closed. The rule lives in the API, so no screen can bypass it."
+  />
+  <Decision
+    n="05"
+    title="Prices come from the provider’s services"
+    why="A case is filed against a published service and its quoted price is resolved on the server, so a citizen can’t change the fee in the request."
+  />
+</DecisionGrid>
+
+</CaseSection>
+
+<CaseSection index="06" title={sections[5].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "Three roles with three trust levels",
+      body: "Citizens, providers and administrators needed different login paths, different guards and different screens. Role and approval checks live on both the API and the routes, so a pending provider is stopped in both places.",
+    },
+    {
+      title: "Making money rules impossible to skip",
+      body: "The release of escrowed funds depends on the case status, and both can change independently. I put the check inside the release action and made it return a clear error otherwise, so the interface only reflects the rule.",
+    },
+    {
+      title: "Keeping a case and its payment in step",
+      body: "Completing a consultation creates a transaction, advances the case and adds a timeline entry in one flow. Keeping those consistent took careful ordering.",
+    },
+    {
+      title: "Honest data on every dashboard",
+      body: "Each dashboard aggregates the same collections differently: counts for citizens, earnings for providers, platform totals for admins. I shaped one endpoint per dashboard so each page makes a single request.",
+    },
+    {
+      title: "Testing the whole stack locally",
+      body: "Real sign-in depends on Firebase. For development, a mock mode and a seed command create accounts and cases in each state, so every screen can be exercised without production services.",
+    },
+  ]}
+/>
+
+</CaseSection>
+
+<CaseSection index="07" title={sections[6].title}>
+
+Lexium is a working prototype, and its documentation says plainly what is missing:
+
+- **No payment gateway.** Escrow is an accounting rule; there is no Razorpay or Stripe integration, so no real money moves.
+- **Document storage is metadata only.** Provider verification documents store their details, but the files themselves aren’t wired to a storage service yet.
+- **No live updates.** Case changes appear on the next refresh, not over WebSockets.
+- **Admin sessions are simple.** The opaque admin token has an expiry but isn’t a refreshable JWT.
+- **Thin automated tests.** The backend still has only the PHPUnit placeholders; the escrow lifecycle is verified by a manual test matrix.
+- **No rate limiting** on public endpoints yet.
+
+Planned next: real payments, cloud file storage, live case updates, an audit log of admin actions, notifications and pagination.
+
+</CaseSection>
+
+<CaseSection index="08" title={sections[7].title}>
+
+<NumberedList
+  items={[
+    {
+      title: "Model the rules, then draw the screens",
+      body: "Once the case and escrow states were defined, the dashboards almost designed themselves. Most bugs came from states I hadn’t named.",
+    },
+    {
+      title: "Put the rule where it can’t be bypassed",
+      body: "Anything about money or approval has to be enforced in the API. The interface can explain a rule, but it can’t be the thing that keeps it.",
+    },
+    {
+      title: "Say what isn’t done",
+      body: "Writing the limits down, such as no payments and no tests, made the next steps obvious and kept the project honest.",
+    },
   ]}
 />
 
