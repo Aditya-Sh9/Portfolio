@@ -20,7 +20,7 @@ export const sections = [
 
 Recaster is a Windows tray app that converts, shrinks and edits files without leaving File Explorer. Hold Shift over a file, a small tabbed popup appears next to it with only the choices that make sense for that file, and one click saves the result beside the original. Pictures (including HEIC), video, audio, PDFs, Office documents, Markdown and data files all work, and everything runs on your own PC.
 
-It’s a solo project, now at v1.1.0, with a per-user installer, a portable zip, offline guides, and its own download page.
+It’s a solo project, now at v1.1.1, with a per-user installer, a portable zip, offline guides, and its own download page.
 
 ### Why I built it
 
@@ -237,7 +237,7 @@ One per-user Windows process, plus short-lived helpers:
 <FactList
   variant="project"
   facts={[
-    { value: "132", label: "Automated tests" },
+    { value: "216", label: "Automated tests" },
     { value: "0", label: "Network calls" },
     { value: "4,020", label: "Simulated hovers" },
   ]}
@@ -245,7 +245,7 @@ One per-user Windows process, plus short-lived helpers:
 
 ### Testing
 
-- 132 pytest tests, no GUI needed: the routing table and allow-list, path validation, the pipe’s message schema, settings sanitising, and real runs on generated files for the share limits, size targets, metadata removal and PDF tools.
+- 216 pytest tests, no GUI needed: the routing table and allow-list, path validation, the pipe’s message schema, settings sanitising, and real runs on generated files for the share limits, size targets, metadata removal and PDF tools, plus checks that documents cannot make the app go online or read other files.
 - A documentation test fails if a setting is added without its description.
 - On v1.0, memory was checked over 4,020 simulated hovers driving the real app: private memory went from 65.3 MB to 69.8 MB and stayed flat over the last 2,000.
 
@@ -276,7 +276,7 @@ Measured on a Ryzen 7 laptop with an RTX 5060, on generated test files:
 
 <CaseSection index="08" title={sections[7].title}>
 
-Version 1.0.0 shipped on 8 December 2026 and 1.1.0, which added the tabs, share presets, size limits and PDF tools, on 10 December. Each release has an installer, a portable zip, checksums, a Friendly guide for users and a Technical guide (architecture, data flow and threat model) that ship inside the download. The source is public under the MIT licence.
+Version 1.0.0 shipped on 8 December 2026 and 1.1.0, which added the tabs, share presets, size limits and PDF tools, on 10 December, followed the same day by 1.1.1 with security and bug fixes. Each release has an installer, a portable zip, checksums, a Friendly guide for users and a Technical guide (architecture, data flow and threat model) that ship inside the download. The source is public under the MIT licence.
 
 I also built the download page, with a demo of the real popup on made-up files, and the 36-second launch video at the top of this page.
 

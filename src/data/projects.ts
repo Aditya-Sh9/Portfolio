@@ -162,7 +162,7 @@ export const RECASTER: Project = {
   status: "Live",
   stack: ["Python", "PySide6", "FFmpeg", "pypdfium2", "Windows UI Automation"],
   facts: [
-    { value: "132", label: "Automated tests" },
+    { value: "216", label: "Automated tests" },
     { value: "73", label: "MB memory at idle" },
     { value: "0", label: "Network calls" },
   ],
