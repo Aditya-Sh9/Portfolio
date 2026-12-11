@@ -45,7 +45,7 @@ export default function CaseSection({
     <section
       id={anchorId}
       aria-labelledby={headingId}
-      className="relative scroll-mt-4 border-t-2 border-steel pt-16 pb-14 first:border-t-0 md:pt-20 md:pb-20"
+      className="relative scroll-mt-4 border-t-2 border-steel py-12 first:border-t-0 md:py-16"
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-px">
         <div className="mx-auto flex w-full max-w-6xl -translate-y-1/2 items-center justify-between px-4">

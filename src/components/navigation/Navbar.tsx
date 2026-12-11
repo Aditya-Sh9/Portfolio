@@ -55,6 +55,7 @@ const SECTION_LIST = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const lenis = useLenis();
   const onHome = usePathname() === "/";
   const observed = useActiveSection(SECTION_LIST, onHome);
@@ -64,7 +65,8 @@ export default function Navbar() {
 
   // While the menu is open the page behind it is locked (Lenis, plus plain overflow for the
   // no-Lenis case), Escape closes it and hands focus back to the button, and it closes by
-  // itself if the viewport grows into the desktop layout. Outside taps land on the scrim.
+  // itself if the viewport grows into the desktop layout or keyboard focus moves out of the
+  // header (so focus is never behind the menu). Outside taps land on the scrim.
   useEffect(() => {
     if (!open) return;
 
@@ -82,14 +84,19 @@ export default function Navbar() {
       setOpen(false);
       menuButton.current?.focus();
     };
+    const onFocusIn = (e: FocusEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
     desktop.addEventListener("change", onDesktop);
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
 
     return () => {
       html.style.overflow = previousOverflow;
       lenis?.start();
       desktop.removeEventListener("change", onDesktop);
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
     };
   }, [open, lenis]);
 
@@ -114,7 +121,10 @@ export default function Navbar() {
 
       {/* The header box also spans the closed mobile menu below the bar, so it lets taps through;
           only the bar, the open menu and the open scrim take them back. */}
-      <header className="pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-6xl">
+      <header
+        ref={header}
+        className="pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-6xl"
+      >
         {/* Outside-tap target for the mobile menu; sits behind the header's own content. */}
         <div
           aria-hidden
@@ -180,7 +190,8 @@ export default function Navbar() {
           id="mobile-menu"
           inert={!open}
           data-open={open}
-          className="pointer-events-none mt-2 origin-top -translate-y-2 border-2 border-steel bg-charcoal/95 opacity-0 backdrop-blur-md transition-[opacity,transform] duration-200 data-[open=true]:pointer-events-auto data-[open=true]:translate-y-0 data-[open=true]:opacity-100 lg:hidden"
+          data-lenis-prevent
+          className="pointer-events-none mt-2 max-h-[calc(100svh-6rem)] origin-top -translate-y-2 overflow-y-auto overscroll-contain border-2 border-steel bg-charcoal/95 opacity-0 backdrop-blur-md transition-[opacity,transform] duration-200 data-[open=true]:pointer-events-auto data-[open=true]:translate-y-0 data-[open=true]:opacity-100 lg:hidden [&_a]:-outline-offset-2"
         >
           <ul className="divide-y-2 divide-steel">
             {NAV_LINKS.map((link) => (

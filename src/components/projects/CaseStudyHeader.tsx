@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import ProjectArt from "@/components/projects/art/ProjectArt";
 import ProjectLinks from "@/components/projects/ProjectLinks";
-import FactList from "@/components/ui/FactList";
 import Keycap from "@/components/ui/Keycap";
 import type { Project } from "@/data/projects";
 
@@ -46,37 +46,37 @@ export default function CaseStudyHeader({
           Selected Work
         </Link>
 
-        <p className={`mt-10 flex items-center gap-3 ${LABEL}`}>
-          <span aria-hidden className="h-2 w-2 bg-highlight" />
-          <span className="text-bone">{category}</span>
-        </p>
-
-        <h1
-          data-hero="name"
-          className="mt-4 font-display text-[clamp(4.5rem,14vw,10rem)] leading-[0.85] tracking-wide"
-        >
-          {title}
-        </h1>
-        <div aria-hidden data-hero="rule" className="mt-6 h-2 w-24 bg-accent" />
-        {project.keycap && (
-          <div data-hero="rule" className="mt-6">
-            <Keycap label={project.keycap} />
-          </div>
-        )}
-
-        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
+        {/* Words on the left, the project's own artwork on the right (under them below lg). */}
+        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="@container lg:col-span-6">
+            <p className={`flex items-center gap-3 ${LABEL}`}>
+              <span aria-hidden className="h-2 w-2 bg-highlight" />
+              <span className="text-bone">{category}</span>
+            </p>
+            {/* Sized from the column's width so the longest name never clips. */}
+            <h1
+              data-hero="name"
+              className="mt-4 font-display text-[length:clamp(4.5rem,27cqw,9rem)] leading-[0.85] tracking-wide"
+            >
+              {title}
+            </h1>
+            <div aria-hidden data-hero="rule" className="mt-6 h-2 w-24 bg-accent" />
+            {project.keycap && (
+              <div data-hero="rule" className="mt-6">
+                <Keycap label={project.keycap} />
+              </div>
+            )}
             {tagline && (
               <blockquote
                 data-hero="copy"
-                className="mb-6 max-w-xl border-l-2 border-accent pl-4 text-xl leading-snug text-bone md:text-2xl"
+                className="mt-8 max-w-xl border-l-2 border-accent pl-4 text-xl leading-snug text-bone md:text-2xl"
               >
                 <p>{tagline}</p>
               </blockquote>
             )}
             <p
               data-hero="copy"
-              className="max-w-xl text-lg leading-relaxed text-silver md:text-xl"
+              className="mt-6 max-w-xl text-lg leading-relaxed text-silver"
             >
               {description}
             </p>
@@ -84,14 +84,36 @@ export default function CaseStudyHeader({
               <ProjectLinks project={project} showCaseStudy={false} />
             </div>
           </div>
-          <div data-hero="quote" className="lg:col-span-5">
-            <FactList facts={facts} variant="project" />
+          <div
+            data-hero="quote"
+            className="w-full max-w-xl pr-3 lg:col-span-6 lg:max-w-none"
+          >
+            <ProjectArt slug={project.slug} />
           </div>
         </div>
 
+        {/* The figures as one row: number over label on phones, side by side from md. */}
         <dl
           data-hero="quote"
-          className="mt-12 grid grid-cols-2 border-2 border-steel bg-ink/60 md:grid-cols-4"
+          className="mt-14 grid gap-3 md:gap-6"
+          style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}
+        >
+          {facts.map(({ value, label }) => (
+            <div
+              key={label}
+              className="flex flex-col-reverse justify-end gap-2 border-t-2 border-highlight pt-4 md:flex-row-reverse md:items-end md:justify-end md:gap-4"
+            >
+              <dt className={LABEL}>{label}</dt>
+              <dd className="font-display text-5xl leading-[0.8] tracking-wide text-accent md:text-6xl">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <dl
+          data-hero="quote"
+          className="mt-6 grid grid-cols-2 border-2 border-steel bg-ink/60 md:grid-cols-4"
         >
           {glance.map(({ label, value }, i) => (
             <div

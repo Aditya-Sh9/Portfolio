@@ -389,7 +389,7 @@ html {
  * Angular panel cut. One corner of a card is sliced off on the diagonal: an ink triangle (the
  * page colour) with a single rule along the cut, drawn over the card's own 2px border, so it
  * works with any border, shadow or spotlight. `data-cut="tr"` cuts the top-right instead of the
- * top-left (from the md breakpoint up, where a flipped card's title panel moves to the right).
+ * top-left (from the lg breakpoint up, where a flipped card's title panel moves to the right).
  * Set --cut-line to match the card's border colour.
  */
 .panel-cut {
@@ -415,7 +415,7 @@ html {
   );
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .panel-cut[data-cut="tr"]::after {
     left: auto;
     right: -2px;
@@ -484,85 +484,6 @@ body::after {
 
 @media (prefers-contrast: more), print {
   body::after {
-    display: none;
-  }
-}
-
-/*
- * Technology rail (components/skills/TechRail.tsx). The track holds two identical groups and
- * slides left by half its own width, i.e. exactly one group (each group ends in the same gap
- * that separates its tiles), so the loop has no seam. transform only, one compositor layer,
- * no JavaScript. The edges fade out with a mask. Hovering the rail pauses it (fine pointers).
- * Reduced motion: no movement and no mask; the rail becomes a static wrapped grid and the
- * duplicate group is removed.
- */
-.tech-rail {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-}
-
-.tech-rail-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: tech-rail 70s linear infinite;
-}
-
-.tech-rail-group {
-  display: flex;
-  flex: none;
-  gap: 0.75rem;
-  padding-right: 0.75rem;
-}
-
-/* Pause control (RailToggle) flips data-paused on the panel; the hover pause below stays. */
-[data-rail][data-paused="true"] .tech-rail-track {
-  animation-play-state: paused;
-}
-
-/* Nothing to pause without JavaScript. Reduced motion hides it below. */
-@media (scripting: none) {
-  .rail-toggle {
-    display: none;
-  }
-}
-
-@keyframes tech-rail {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tech-rail:hover .tech-rail-track {
-    animation-play-state: paused;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tech-rail {
-    mask-image: none;
-    padding-inline: 1rem;
-  }
-
-  .tech-rail-track {
-    width: auto;
-    animation: none;
-    will-change: auto;
-  }
-
-  .tech-rail-group {
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    row-gap: 0.75rem;
-    padding-right: 0;
-  }
-
-  .rail-toggle {
-    display: none;
-  }
-
-  .tech-rail-copy {
     display: none;
   }
 }
@@ -1058,5 +979,152 @@ main[tabindex="-1"]:focus {
 @keyframes shipped-fill {
   from {
     transform: scaleX(0);
+  }
+}
+
+/*
+ * Case-study artwork (components/projects/art/). Each piece arrives once and stays put: the
+ * whole sequence is over within five seconds, nothing loops, and only transform and opacity
+ * move. Without this block (reduced motion) the drawing is simply shown finished. `--d` is the
+ * piece's delay, `--dx` / `--dy` where a sliding piece starts.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .art-pop,
+  .art-slide,
+  .art-fade,
+  .art-wipe,
+  .art-stamp,
+  .art-press,
+  .art-beam,
+  .art-pan-l,
+  .art-pan-r {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: 0.55s cubic-bezier(0.215, 0.61, 0.355, 1) var(--d, 0s) both;
+  }
+
+  .art-pop {
+    animation-name: art-pop;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .art-slide {
+    animation-name: art-slide;
+    animation-duration: 0.9s;
+  }
+
+  .art-fade {
+    animation-name: art-fade;
+    animation-duration: 0.8s;
+  }
+
+  .art-wipe {
+    transform-origin: left center;
+    animation-name: art-wipe;
+    animation-duration: 0.5s;
+  }
+
+  .art-stamp {
+    animation-name: art-stamp;
+    animation-duration: 0.4s;
+  }
+
+  .art-press {
+    animation-name: art-press;
+    animation-duration: 0.8s;
+  }
+
+  /* The balance: the beam turns about its pivot and the pans ride its ends. */
+  .art-beam {
+    transform-box: view-box;
+    transform-origin: 280px 130px;
+    animation-name: art-beam;
+    animation-duration: 2.2s;
+  }
+
+  .art-pan-l {
+    animation-name: art-pan-l;
+    animation-duration: 2.2s;
+  }
+
+  .art-pan-r {
+    animation-name: art-pan-r;
+    animation-duration: 2.2s;
+  }
+}
+
+@keyframes art-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes art-slide {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@keyframes art-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes art-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes art-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes art-press {
+  40%,
+  65% {
+    transform: translateY(22px);
+  }
+}
+
+@keyframes art-beam {
+  0% {
+    transform: rotate(-9deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes art-pan-l {
+  0% {
+    transform: translateY(27px);
+  }
+  40% {
+    transform: translateY(-15px);
+  }
+  70% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes art-pan-r {
+  0% {
+    transform: translateY(-27px);
+  }
+  40% {
+    transform: translateY(15px);
+  }
+  70% {
+    transform: translateY(-6px);
   }
 }

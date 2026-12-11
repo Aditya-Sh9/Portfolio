@@ -18,7 +18,7 @@ type VideoSlotProps = {
  */
 export default function VideoSlot({ src, poster, title }: VideoSlotProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
       <Reveal>
         <figure>
           <div className="relative aspect-video overflow-hidden border-2 border-bone bg-charcoal shadow-brutal">

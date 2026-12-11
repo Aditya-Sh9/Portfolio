@@ -6,7 +6,7 @@ import CaseStudyHeader, {
 } from "@/components/projects/CaseStudyHeader";
 import CaseStudyPager from "@/components/projects/CaseStudyPager";
 import { PROJECTS } from "@/data/projects";
-import { OG_IMAGE } from "@/lib/constants";
+import { OG_IMAGE, X_HANDLE } from "@/lib/constants";
 
 // Only projects flagged `hasCaseStudy` get a page; anything else is a 404.
 const CASE_STUDIES = PROJECTS.filter((project) => project.hasCaseStudy);
@@ -24,16 +24,28 @@ export async function generateMetadata({
   const project = CASE_STUDIES.find((p) => p.slug === slug);
   if (!project) return {};
 
+  const title = `${project.title} — Case Study · Aditya Sharma`;
+  const { description } = project;
+
   return {
-    title: `${project.title} — Case Study · Aditya Sharma`,
-    description: project.description,
-    // A page's own `openGraph` replaces the layout's whole object, so the image is repeated here.
+    title,
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    // A page's own `openGraph` or `twitter` replaces the layout's whole object, so the image
+    // is repeated here.
     openGraph: {
       type: "article",
-      title: `${project.title} — Case Study · Aditya Sharma`,
-      description: project.description,
+      title,
+      description,
       url: `/projects/${slug}`,
       images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      creator: X_HANDLE,
+      title,
+      description,
+      images: [OG_IMAGE.url],
     },
   };
 }

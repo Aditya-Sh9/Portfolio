@@ -1,6 +1,6 @@
 /**
- * Two hand-drawn marks for the Contact headline: an uneven double underline and a loose
- * curved arrow. Plain SVG strokes (no handwriting font is in the design system), decorative,
+ * Two hand-drawn marks for Contact: an uneven double underline for the headline and a looping
+ * arrow for the email. Plain SVG strokes (no handwriting font is in the design system), decorative,
  * and static. `non-scaling-stroke` keeps the pen weight constant however wide they stretch.
  */
 export function ScribbleUnderline({ className }: { className?: string }) {
@@ -31,28 +31,21 @@ export function ScribbleUnderline({ className }: { className?: string }) {
   );
 }
 
-export function ScribbleArrow({ className }: { className?: string }) {
+/** A looping arrow that comes in from the right and points left, at whatever precedes it. */
+export function CurlyArrow({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 120 150"
+      viewBox="0 0 240 96"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >
-      <path
-        d="M16 10 C 86 -6, 122 52, 76 126"
-        stroke="currentColor"
-        strokeWidth="3"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
-        d="M50 104 L76 132 L100 108"
-        stroke="currentColor"
-        strokeWidth="3"
-        vectorEffect="non-scaling-stroke"
-      />
+      <path d="M232 10 C 214 52, 176 70, 140 58 C 108 46, 112 16, 134 20 C 158 25, 146 66, 102 74 C 70 80, 40 72, 12 66" />
+      <path d="M28 54 L10 66 L25 83" />
     </svg>
   );
 }

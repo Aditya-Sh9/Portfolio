@@ -2,7 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import CopyEmail from "@/components/contact/CopyEmail";
-import { ScribbleArrow, ScribbleUnderline } from "@/components/contact/Scribbles";
+import { CurlyArrow, ScribbleUnderline } from "@/components/contact/Scribbles";
+import CornerWeb from "@/components/ui/CornerWeb";
 import SpotlightCard from "@/components/ui/spotlight-card";
 import TechLogo from "@/components/ui/TechLogo";
 import { CONTACT, PROFILE_LINKS } from "@/data/contact";
@@ -11,7 +12,7 @@ import { SECTION_IDS } from "@/lib/constants";
 const TOTAL = String(PROFILE_LINKS.length + 1).padStart(2, "0");
 
 /**
- * A headline, the email as the call to action, then the three profiles as compact rows. Kept
+ * A headline, the email as the call to action, then the profiles as compact rows. Kept
  * short on purpose: the whole section fits in one desktop viewport. Red only as the glow, the
  * accents and the interaction; everything else is the base palette. Cards reuse the site's
  * SpotlightCard (red accent, bone core); the copy lives in `data/contact.ts`. The only motion is
@@ -39,7 +40,6 @@ export default function Contact() {
             <ScribbleUnderline className="absolute -bottom-[0.05em] left-0 h-[0.12em] w-full text-accent" />
           </span>
         </h3>
-        <ScribbleArrow className="pointer-events-none absolute right-[7%] -bottom-9 hidden h-16 w-14 text-silver/70 lg:block" />
       </Reveal>
 
       <Reveal className="mt-8 md:mt-10">
@@ -61,9 +61,10 @@ export default function Contact() {
             </span>
             <span className="flex items-end justify-between gap-4">
               {/* Sized from the card's own width; it may wrap at the @ on narrow screens. */}
-              <span className="text-[length:clamp(1.125rem,4cqw,2.25rem)] leading-tight font-bold">
+              <span className="relative text-[length:clamp(1.125rem,4cqw,2.25rem)] leading-tight font-bold">
                 {user}@<wbr />
                 {domain}
+                <CurlyArrow className="pointer-events-none absolute -bottom-1 left-full ml-4 hidden h-16 w-40 text-accent md:block lg:h-24 lg:w-60" />
               </span>
               <ArrowUpRight
                 aria-hidden
@@ -79,7 +80,11 @@ export default function Contact() {
         </SpotlightCard>
       </Reveal>
 
-      <Reveal as="ul" stagger={0.1} className="mt-4 grid gap-4 lg:grid-cols-3">
+      <Reveal
+        as="ul"
+        stagger={0.1}
+        className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {PROFILE_LINKS.map(({ id, icon, label, handle, href }, i) => (
           <li key={id} className="group">
             <SpotlightCard
@@ -91,7 +96,7 @@ export default function Contact() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-full items-center gap-4 p-4 -outline-offset-2"
+                className="flex h-full items-center gap-4 p-4 -outline-offset-2 xl:gap-2.5 xl:p-3"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center border border-steel border-t-bone/15 bg-ink text-bone transition-colors duration-150 group-hover:border-accent">
                   <TechLogo dir="social" icons={[icon]} className="size-5" />
@@ -104,7 +109,7 @@ export default function Contact() {
                     {handle}
                   </span>
                 </span>
-                <span className="flex shrink-0 flex-col items-end gap-1.5 text-xs font-bold tracking-widest text-silver uppercase">
+                <span className="flex shrink-0 flex-col items-end gap-1.5 text-xs font-bold tracking-widest text-silver uppercase xl:tracking-normal">
                   <span aria-hidden className="hidden sm:block">
                     <span className="text-bone">{String(i + 2).padStart(2, "0")}</span> /{" "}
                     {TOTAL}
@@ -121,6 +126,15 @@ export default function Contact() {
           </li>
         ))}
       </Reveal>
+
+      {/* The page's last line: a thin thread running into a small web in the corner. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-64"
+      >
+        <div className="absolute inset-x-0 bottom-6 h-px bg-linear-to-r from-transparent via-silver/20 to-silver/40" />
+        <CornerWeb className="absolute right-0 bottom-0 size-40 -scale-y-100 text-silver/30 md:size-56" />
+      </div>
     </Section>
   );
 }

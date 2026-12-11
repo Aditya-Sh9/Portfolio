@@ -12,6 +12,10 @@ import { COLLABORATIONS } from "@/data/experience";
  * be scanned: each card leads with the site it themes (so the two never read as the same card),
  * then Aditya's part, the links and the figures. The reasoning and the commit-backed shipped
  * log stay collapsed until asked for. The public credit is the proof (the repos are private).
+ *
+ * Side by side (lg+) the cards are the same height: the summary, figure labels and credit reserve
+ * the same number of lines so links, figures and drawers line up, and the footer sits on the
+ * bottom edge. While a drawer is open the cards size themselves, so it never stretches the other.
  */
 export default function Collaborations() {
   return (
@@ -21,15 +25,19 @@ export default function Collaborations() {
           Collaborations
         </h3>
         <p className="mt-3 max-w-xl text-silver">
-          Theme Studio: two browser extensions I built with two friends, live on Chrome and
-          Firefox.
+          Theme Studio: two browser extensions I built with two friends, live on Chrome
+          and Firefox.
         </p>
       </Reveal>
 
-      <Reveal as="ul" stagger={0.12} className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+      <Reveal
+        as="ul"
+        stagger={0.12}
+        className="mt-8 grid gap-6 lg:grid-cols-2 lg:has-[details[open]]:items-start"
+      >
         {COLLABORATIONS.map((collab) => (
-          <li key={collab.id}>
-            <article className="panel-cut relative flex flex-col overflow-hidden border-2 border-steel bg-charcoal p-6 md:p-8">
+          <li key={collab.id} className="flex flex-col">
+            <article className="panel-cut relative flex flex-1 flex-col overflow-hidden border-2 border-steel bg-charcoal p-6 md:p-8">
               {collab.spider && <HangingSpider className="absolute top-0 right-8" />}
 
               <header className={collab.spider ? "pr-14" : undefined}>
@@ -43,14 +51,18 @@ export default function Collaborations() {
                   </span>
                   <span className="text-lg font-bold">{collab.part}</span>
                 </p>
-                <p className="mt-2 max-w-prose leading-relaxed text-silver">
+                <p className="mt-2 max-w-prose leading-relaxed text-silver lg:min-h-[4lh] xl:min-h-[3lh]">
                   {collab.summary}
                 </p>
               </header>
 
               {/* Links sit up top, beside the name, so nobody scrolls to find whose they are. */}
               <div className="mt-6 flex flex-wrap gap-3">
-                <ExternalLink href={collab.liveUrl} context={collab.name} variant="primary">
+                <ExternalLink
+                  href={collab.liveUrl}
+                  context={collab.name}
+                  variant="primary"
+                >
                   Live page
                 </ExternalLink>
                 <ExternalLink href={collab.storeUrl} context={collab.name}>
@@ -58,7 +70,7 @@ export default function Collaborations() {
                 </ExternalLink>
               </div>
 
-              <div className="mt-8">
+              <div className="mt-8 lg:[&_dt]:min-h-[2lh]">
                 <FactList facts={collab.facts} />
               </div>
 
@@ -74,9 +86,9 @@ export default function Collaborations() {
                 </Disclosure>
               </div>
 
-              <footer className="mt-6 grid gap-5">
+              <footer className="mt-auto grid gap-5 pt-6">
                 <TagList items={collab.stack} label="Tech stack" />
-                <figure>
+                <figure className="flex flex-col justify-end border-l-2 border-highlight pl-4 lg:min-h-[3.75rem]">
                   <blockquote className="text-sm font-bold text-bone">
                     “{collab.credit}”
                   </blockquote>

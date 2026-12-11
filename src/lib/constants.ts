@@ -6,6 +6,9 @@ export const SITE = {
 export const SITE_DESCRIPTION =
   "Portfolio of Aditya Sharma, full-stack developer and software engineer.";
 
+/** Aditya's X handle, credited on social preview cards. */
+export const X_HANDLE = "@Aditya_Shh9";
+
 /** Social preview image (public/og.png, 1200x630). Repeated wherever a page sets its own `openGraph`. */
 export const OG_IMAGE = {
   url: "/og.png",

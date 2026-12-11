@@ -4,7 +4,8 @@ import BatSwarm from "@/animations/bats/BatSwarm";
 import SmoothScroll from "@/animations/lenis/SmoothScroll";
 import WebTransition from "@/animations/web/WebTransition";
 import Navbar from "@/components/navigation/Navbar";
-import { OG_IMAGE, SITE, SITE_DESCRIPTION } from "@/lib/constants";
+import { OG_IMAGE, SITE, SITE_DESCRIPTION, X_HANDLE } from "@/lib/constants";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -19,17 +20,6 @@ const bebasNeue = Bebas_Neue({
   weight: "400",
   display: "swap",
 });
-
-/**
- * Origin that relative metadata URLs (the social preview image) resolve against. Set
- * NEXT_PUBLIC_SITE_URL once the custom domain exists; until then Vercel's production URL,
- * and localhost for local builds.
- */
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
 
 const TITLE = `${SITE.name} — ${SITE.role}`;
 
@@ -47,6 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    creator: X_HANDLE,
     title: TITLE,
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE.url],

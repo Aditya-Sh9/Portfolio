@@ -46,6 +46,12 @@ export default function Section({
   children,
 }: SectionProps) {
   const headingId = `${id}-title`;
+  // Divider to heading is 64px either way on desktop: label sections add their own margin.
+  const padding = compact
+    ? "py-14 md:pt-11 md:pb-16"
+    : titleStyle === "label"
+      ? "py-14 md:pt-8 md:pb-24"
+      : "py-14 md:pt-16 md:pb-24";
   // The halftone falls from alternating top corners down the page.
   const side = Number(index) % 2 === 0 ? "right" : "left";
 
@@ -53,7 +59,7 @@ export default function Section({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`relative isolate ${compact ? "py-16 md:py-20" : "py-20 md:py-28"} ${className}`}
+      className={`relative isolate ${padding} ${className}`}
     >
       <SectionMotion />
 

@@ -56,6 +56,7 @@ function PortraitSlot() {
               src="/images/about-portrait.webp"
               alt="Aditya Sharma sitting on a rock in a pine forest, looking off to the left."
               fill
+              quality={60}
               sizes="(min-width: 1024px) 480px, (min-width: 448px) 448px, 100vw"
               className="object-cover brightness-[0.85] contrast-105 saturate-[0.85]"
             />

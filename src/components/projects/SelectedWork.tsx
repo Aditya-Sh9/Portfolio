@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import ProjectLinks from "@/components/projects/ProjectLinks";
@@ -34,45 +35,57 @@ export default function SelectedWork() {
                   data-highlight={project.highlight}
                   data-cut={flipped ? "tr" : "tl"}
                   linked={project.hasCaseStudy}
-                  className="panel-cut grid border-2 border-steel bg-charcoal md:grid-cols-12"
+                  className={`panel-cut grid border-2 border-steel bg-charcoal ${flipped ? "lg:grid-cols-[55fr_45fr]" : "lg:grid-cols-[45fr_55fr]"}`}
                 >
                   <div
                     data-web-anchor
-                    className={`panel-tint @container relative isolate flex flex-col overflow-hidden border-b-2 border-steel bg-ink p-6 md:col-span-5 md:border-b-0 md:p-8 lg:col-span-4 ${flipped ? "md:order-last md:border-l-2" : "md:border-r-2"}`}
+                    className={`panel-tint @container relative isolate flex flex-col overflow-hidden border-b-2 border-steel bg-ink px-6 pt-6 md:px-8 md:pt-8 lg:border-b-0 ${flipped ? "lg:order-last lg:border-l-2" : "lg:border-r-2"}`}
                   >
                     <div
                       aria-hidden
                       className="texture-halftone absolute inset-0 -z-10 opacity-60"
                     />
-                    <p className="text-xs font-bold tracking-widest text-silver uppercase">
-                      <span className="text-bone">{String(i + 1).padStart(2, "0")}</span>{" "}
-                      / {String(PROJECTS.length).padStart(2, "0")}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs font-bold tracking-widest text-silver uppercase">
+                      <p>
+                        <span className="text-bone">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>{" "}
+                        / {String(PROJECTS.length).padStart(2, "0")}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span aria-hidden className="h-2 w-2 bg-highlight" />
+                        <span className="text-bone">{project.status}</span>
+                        <span className="font-medium">{project.period}</span>
+                      </p>
+                    </div>
                     {/* Sized from the panel's own width so the title can never clip. */}
-                    <h3 className="mt-4 font-display text-6xl leading-[0.85] tracking-wide md:text-[length:clamp(3.75rem,38cqw,6rem)]">
+                    <h3 className="mt-5 font-display text-[length:clamp(3.75rem,18cqw,6rem)] leading-[0.85] tracking-wide">
                       {project.title}
                     </h3>
-                    <div aria-hidden className="mt-5 h-2 w-16 bg-accent" />
-                    <p className="mt-4 text-xs font-bold tracking-widest text-silver uppercase">
-                      {project.category}
-                    </p>
-                    {project.keycap && (
-                      <div className="mt-5">
-                        <Keycap label={project.keycap} />
+                    <div aria-hidden className="mt-4 h-2 w-16 bg-accent" />
+                    <div className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-4">
+                      <p className="text-xs font-bold tracking-widest text-silver uppercase">
+                        {project.category}
+                      </p>
+                      {project.keycap && <Keycap label={project.keycap} />}
+                    </div>
+                    {/* The product itself, running off the bottom and the card's outer edge. */}
+                    <div
+                      className={`relative mt-7 min-h-52 flex-1 sm:min-h-72 md:min-h-96 lg:min-h-72 ${flipped ? "-mr-8 md:-mr-12" : "-ml-8 md:-ml-9"}`}
+                    >
+                      <div className="absolute inset-x-0 top-0 -bottom-1 overflow-hidden border-2 border-bone bg-charcoal shadow-brutal">
+                        <Image
+                          src={project.cover.src}
+                          alt={project.cover.alt}
+                          fill
+                          sizes="(min-width: 1024px) 640px, 100vw"
+                          className={`object-cover ${project.cover.position ?? "object-top"}`}
+                        />
                       </div>
-                    )}
-                    <div className="mt-auto pt-8">
-                      <p className="flex items-center gap-3 text-xs font-bold tracking-widest text-bone uppercase">
-                        <span aria-hidden className="h-2 w-2 bg-highlight" />
-                        {project.status}
-                      </p>
-                      <p className="mt-2 text-xs tracking-widest text-silver uppercase">
-                        {project.period}
-                      </p>
                     </div>
                   </div>
 
-                  <div className="p-6 md:col-span-7 md:p-8 lg:col-span-8">
+                  <div className="self-center p-6 md:p-8">
                     <p className="max-w-xl leading-relaxed text-silver">
                       <Marked text={project.description} marks={project.marks} />
                     </p>

@@ -56,33 +56,6 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
   },
 ];
 
-/**
- * The main technologies, in the order the rail shows them. Every name is one already in
- * SKILL_GROUPS and in data/tech.ts (so each has a logo); nothing is here only to fill space.
- */
-export const TECH_RAIL: readonly string[] = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "JavaScript",
-  "Tailwind CSS",
-  "Node.js",
-  "Express",
-  "FastAPI",
-  "PHP",
-  "Laravel",
-  "PostgreSQL",
-  "MongoDB",
-  "MySQL",
-  "Firebase",
-  "Supabase",
-  "Prisma",
-  "Git",
-  "GitHub",
-  "Docker",
-  "Vercel",
-];
-
 /** CV "Core CS Fundamentals" plus the C/C++ language entry, and REST APIs (a concept, not a product). */
 export const CORE_FOUNDATIONS: readonly string[] = [
   "C/C++",

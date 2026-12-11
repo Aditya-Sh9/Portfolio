@@ -27,6 +27,8 @@ type RevealProps = {
  * `[data-reveal-group] > *`), scoped to scripting-enabled and no-reduced-motion, so the
  * server-rendered page never flashes and other visitors always see the content.
  * Reveal a whole panel, never its individual pieces.
+ * Hidden means opacity only, never visibility, so Tab can still reach what has not been revealed;
+ * focus landing inside a block shows it at once.
  */
 export default function Reveal({
   children,
@@ -46,23 +48,38 @@ export default function Reveal({
       const el = ref.current;
       if (!el) return;
 
-      const from = { autoAlpha: 0, y };
-      const to = { autoAlpha: 1, y: 0, duration, ease: MOTION.ease, delay };
+      const from = { opacity: 0, y };
+      const to = { opacity: 1, y: 0, duration, ease: MOTION.ease, delay };
 
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
+        const items = grouped ? gsap.utils.toArray<HTMLElement>(el.children) : [el];
+        const focused = new WeakSet<Element>();
+        const showOnFocus = (event: FocusEvent) => {
+          const item = items.find((i) => i.contains(event.target as Node));
+          if (!item || focused.has(item)) return;
+          focused.add(item);
+          gsap.killTweensOf(item);
+          gsap.set(item, { opacity: 1, y: 0 });
+        };
+        el.addEventListener("focusin", showOnFocus);
+
         if (grouped) {
-          ScrollTrigger.batch(gsap.utils.toArray<HTMLElement>(el.children), {
+          ScrollTrigger.batch(items, {
             start: "top 88%",
             once: true,
-            onEnter: (batch) => gsap.fromTo(batch, from, { ...to, stagger }),
+            onEnter: (batch) => {
+              const waiting = batch.filter((item) => !focused.has(item));
+              if (waiting.length) gsap.fromTo(waiting, from, { ...to, stagger });
+            },
           });
-          return;
+        } else {
+          gsap.fromTo(el, from, {
+            ...to,
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          });
         }
-        gsap.fromTo(el, from, {
-          ...to,
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        });
+        return () => el.removeEventListener("focusin", showOnFocus);
       });
       return () => mm.revert();
     },

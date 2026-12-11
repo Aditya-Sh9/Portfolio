@@ -24,6 +24,8 @@ export type Project = {
   team?: string;
   /** A key the product is built around (Recaster: Shift). Drawn as a small keycap on its panel. */
   keycap?: string;
+  /** Main screenshot, shown on the Selected Work card. `alt` matches the case study's MDX. */
+  cover: { src: string; alt: string; position?: string };
   /** Flip to true when `/projects/<slug>` exists (build step 10); the link is hidden until then. */
   hasCaseStudy: boolean;
 };
@@ -35,6 +37,11 @@ export type ActiveProject = Project & { phases: readonly Phase[] };
 export const SOLACE: ActiveProject = {
   slug: "solace",
   title: "SOLACE",
+  cover: {
+    src: "/projects/solace/dashboard.webp",
+    alt: "SOLACE dashboard in its dark theme: a hand-drawn greeting card reading Good evening, demo, buttons for today’s check-in and the journal, and a hand-drawn line chart of mood and energy over the past month.",
+    position: "object-top",
+  },
   category: "AI Wellness Platform",
   tagline:
     "You’re not imagining it. There’s more to how you feel — and maybe a pattern in it.",
@@ -87,6 +94,11 @@ export const SOLACE: ActiveProject = {
 export const LEXIUM: Project = {
   slug: "lexium",
   title: "Lexium",
+  cover: {
+    src: "/projects/lexium/home-20261210.webp",
+    alt: "The Lexium landing page with the headline Find the right lawyer, and see every step of your case, a search box, and an example case record showing a timeline from Filed to Resolved with a fee held in escrow.",
+    position: "object-[25%_top]",
+  },
   category: "Legal Services Marketplace",
   description:
     "A full-stack marketplace connecting citizens with verified legal professionals, covering the whole journey from finding a provider and booking a consultation to filing a case, tracking it, leaving a review and releasing the escrowed payment.",
@@ -124,6 +136,11 @@ export const LEXIUM: Project = {
 export const CURSUS: Project = {
   slug: "cursus",
   title: "Cursus",
+  cover: {
+    src: "/projects/cursus/dash-20261210.webp",
+    alt: "The Cursus dashboard in its dark amber theme: four metric cards for total tasks, completion rate, tasks completed and in progress, an area chart of tasks due over seven days, and a donut chart of status distribution.",
+    position: "object-left-top",
+  },
   category: "Project Management Platform",
   description:
     "A full-stack task management platform for teams to organize, track and collaborate on projects, with real-time updates, team messaging, analytics dashboards, role-based access control, and Board, List, Table and Calendar views.",
@@ -153,6 +170,11 @@ export const CURSUS: Project = {
 export const RECASTER: Project = {
   slug: "recaster",
   title: "Recaster",
+  cover: {
+    src: "/projects/recaster/site-hero-v11.webp",
+    alt: "The Recaster download page in its dark theme: the headline Hold Shift over a file to convert or share it, a Download for Windows button, and an interactive demo of a Downloads window with three files.",
+    position: "object-left-top",
+  },
   category: "Windows Desktop App",
   tagline: "Hold Shift over a file to convert or share it.",
   description:
