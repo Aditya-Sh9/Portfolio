@@ -2,6 +2,7 @@ import Image from "next/image";
 import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import ProjectLinks from "@/components/projects/ProjectLinks";
+import DepthShot from "@/components/ui/DepthShot";
 import FactList from "@/components/ui/FactList";
 import Keycap from "@/components/ui/Keycap";
 import Marked from "@/components/ui/Marked";
@@ -73,7 +74,7 @@ export default function SelectedWork() {
                     <div
                       className={`relative mt-7 min-h-52 flex-1 sm:min-h-72 md:min-h-96 lg:min-h-72 ${flipped ? "-mr-8 md:-mr-12" : "-ml-8 md:-ml-9"}`}
                     >
-                      <div className="absolute inset-x-0 top-0 -bottom-1 overflow-hidden border-2 border-bone bg-charcoal shadow-brutal">
+                      <DepthShot className="overflow-hidden border-2 border-bone bg-charcoal shadow-brutal">
                         <Image
                           src={project.cover.src}
                           alt={project.cover.alt}
@@ -81,7 +82,7 @@ export default function SelectedWork() {
                           sizes="(min-width: 1024px) 640px, 100vw"
                           className={`object-cover ${project.cover.position ?? "object-top"}`}
                         />
-                      </div>
+                      </DepthShot>
                     </div>
                   </div>
 

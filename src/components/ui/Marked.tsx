@@ -5,8 +5,8 @@ type MarkedProps = {
 };
 
 /**
- * Plain copy with a few phrases lifted for skimmers: brighter, a touch heavier, over a faint
- * highlighter band (not an underline, which would read as a link). The words never change; the marks live beside the copy in the data, so
+ * Plain copy with a few phrases lifted for skimmers: a solid highlighter stroke with dark text
+ * (`.mark` in globals.css; not an underline, which would read as a link). The words never change; the marks live beside the copy in the data, so
  * the copy stays clean where it is reused (page metadata). Keep it to one or two per paragraph,
  * or nothing stands out.
  */
@@ -21,7 +21,7 @@ export default function Marked({ text, marks = [] }: MarkedProps) {
     found.includes(part) ? (
       <strong
         key={i}
-        className="box-decoration-clone bg-linear-to-t from-highlight/20 from-35% to-transparent to-35% font-medium text-bone"
+        className="mark box-decoration-clone px-1 font-medium text-ink"
       >
         {part}
       </strong>

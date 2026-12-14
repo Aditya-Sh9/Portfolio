@@ -26,8 +26,8 @@ export type ParticleField = {
   drawStill(): void;
 };
 
-const AREA_PER_PARTICLE = 8000;
-const MAX_PARTICLES = 180;
+const AREA_PER_PARTICLE = 16000;
+const MAX_PARTICLES = 90;
 const MAX_DPR = 1.5;
 const FRAME_MS = 1000 / 60;
 /** A stalled tab or a long GC must not teleport particles. */

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/animations/gsap/Reveal";
 import Section from "@/components/layout/Section";
 import CopyEmail from "@/components/contact/CopyEmail";
+import FlyingBall from "@/components/contact/FlyingBall";
 import { CurlyArrow, ScribbleUnderline } from "@/components/contact/Scribbles";
 import CornerWeb from "@/components/ui/CornerWeb";
 import SpotlightCard from "@/components/ui/spotlight-card";
@@ -15,8 +16,8 @@ const TOTAL = String(PROFILE_LINKS.length + 1).padStart(2, "0");
  * A headline, the email as the call to action, then the profiles as compact rows. Kept
  * short on purpose: the whole section fits in one desktop viewport. Red only as the glow, the
  * accents and the interaction; everything else is the base palette. Cards reuse the site's
- * SpotlightCard (red accent, bone core); the copy lives in `data/contact.ts`. The only motion is
- * the shared reveal and the cards' hover.
+ * SpotlightCard (red accent, bone core); the copy lives in `data/contact.ts`. Motion is the
+ * shared reveal, the cards' hover and the ball that laps the section (FlyingBall).
  */
 export default function Contact() {
   const [user, domain] = CONTACT.email.split("@");
@@ -32,13 +33,14 @@ export default function Contact() {
     >
       <div aria-hidden className="contact-glow absolute inset-0 -z-10" />
 
-      <Reveal className="relative mt-5 md:mt-6">
+      <Reveal className="relative z-20 mt-5 md:mt-6">
         <h3 className="font-display text-[clamp(3rem,9vw,5rem)] leading-[0.85] tracking-wide">
           LET’S{" "}
           <span className="relative inline-block">
             CONNECT
             <ScribbleUnderline className="absolute -bottom-[0.05em] left-0 h-[0.12em] w-full text-accent" />
           </span>
+          <FlyingBall />
         </h3>
       </Reveal>
 

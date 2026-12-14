@@ -1,18 +1,15 @@
-/** A quarter web spun from the top-right corner of its box: spokes plus sagging rings. */
-const SPOKES = [90, 106, 123, 141, 158, 180];
-const RINGS = [62, 118, 182, 254, 332];
-const SIZE = 400;
+import { WEB_RINGS, WEB_SAG, WEB_SIZE, WEB_SPOKES, webPoint } from "@/lib/web-shape";
 
 function at(radius: number, deg: number) {
-  const a = (deg * Math.PI) / 180;
-  return `${(SIZE + radius * Math.cos(a)).toFixed(1)} ${(radius * Math.sin(a)).toFixed(1)}`;
+  const [x, y] = webPoint(radius, deg);
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
 }
 
-const SPOKE_PATH = SPOKES.map((d) => `M${SIZE} 0 L${at(SIZE, d)}`).join(" ");
-const RING_PATH = RINGS.map((r) =>
-  SPOKES.slice(1).reduce(
-    (path, d, i) => `${path} Q${at(r * 0.86, (SPOKES[i] + d) / 2)} ${at(r, d)}`,
-    `M${at(r, SPOKES[0])}`,
+const SPOKE_PATH = WEB_SPOKES.map((d) => `M${WEB_SIZE} 0 L${at(WEB_SIZE, d)}`).join(" ");
+const RING_PATH = WEB_RINGS.map((r) =>
+  WEB_SPOKES.slice(1).reduce(
+    (path, d, i) => `${path} Q${at(r * WEB_SAG, (WEB_SPOKES[i] + d) / 2)} ${at(r, d)}`,
+    `M${at(r, WEB_SPOKES[0])}`,
   ),
 ).join(" ");
 
@@ -21,7 +18,7 @@ export default function CornerWeb({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      viewBox={`0 0 ${WEB_SIZE} ${WEB_SIZE}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1"

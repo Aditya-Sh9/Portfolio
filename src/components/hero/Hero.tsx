@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import CornerWeb from "@/components/ui/CornerWeb";
+import HeroWeb from "@/components/hero/HeroWeb";
 import { LINK_STYLES } from "@/components/ui/ExternalLink";
 import { ParticleHero } from "@/components/ui/particle-hero";
 import { HERO_COPY, SECTION_IDS, SITE } from "@/lib/constants";
@@ -16,7 +16,7 @@ export default function Hero() {
         className="texture-dotgrid pointer-events-none absolute inset-0 -z-10 opacity-10"
       />
       <ParticleHero />
-      <CornerWeb className="pointer-events-none absolute top-0 right-0 -z-10 size-52 text-silver/25 md:size-[30rem]" />
+      <HeroWeb />
       <div data-hero-content className="mx-auto w-full max-w-6xl px-4">
         <p
           data-hero="tag"
@@ -25,7 +25,7 @@ export default function Hero() {
           {SITE.role}
         </p>
 
-        {/* The quote speaks from beside the surname (under it on phones). */}
+        {/* The quote sits in the light: beside the first name on wide screens, else by the surname. */}
         <div className="md:flex md:items-end md:gap-14">
           {/* Sized from the width, and capped by the height so the name and its copy fit a short laptop screen. */}
           <h1
@@ -41,7 +41,7 @@ export default function Hero() {
           </h1>
           <blockquote
             data-hero="quote"
-            className="speech mt-6 max-w-[19rem] px-5 py-4 text-base leading-snug text-silver md:mt-0 md:mb-10"
+            className="speech mt-6 max-w-[19rem] px-5 py-4 text-base leading-snug text-silver md:mt-0 md:mb-10 lg:mt-20 lg:mb-0 lg:-ml-24 lg:max-w-[22rem] lg:self-start lg:text-xl"
           >
             <p>&ldquo;{HERO_COPY.quote}&rdquo;</p>
           </blockquote>

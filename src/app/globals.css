@@ -333,24 +333,6 @@ html {
   );
 }
 
-/* The hero's two registration marks sit where its hairlines cross (see .hero-line-v / -h). */
-.hero-reg {
-  position: absolute;
-  top: 6.5rem;
-  margin-top: -0.5625rem;
-  color: color-mix(in srgb, var(--color-silver) 45%, transparent);
-}
-
-.hero-reg[data-side="left"] {
-  left: max(0.5rem, calc(50% - 36rem));
-  margin-left: -0.5625rem;
-}
-
-.hero-reg[data-side="right"] {
-  right: max(0.5rem, calc(50% - 36rem));
-  margin-right: -0.5625rem;
-}
-
 /*
  * Crop marks: four small corner ticks just outside a framed image, like the trim marks on a
  * printed page. The host must not clip its overflow.
@@ -620,7 +602,7 @@ body::after {
 
 /*
  * Hero atmosphere (components/ui/particle-hero.tsx). Cold silver light falling from the upper
- * right, hairlines on the layout edges, drifting dust. Colours come from the tokens only, so
+ * right and a little drifting dust. Colours come from the tokens only, so
  * the hero stays neutral (no blue or gold). Sway animates transform and opacity only; it is
  * off for reduced motion and paused while the hero is off screen (`data-atmosphere="paused"`).
  */
@@ -645,6 +627,7 @@ body::after {
   left: 66%;
   width: 0;
   transform-origin: 0 0;
+  opacity: 0.65;
 }
 
 .hero-beam {
@@ -680,58 +663,9 @@ body::after {
   --r: 3deg;
 }
 
-.hero-line-v {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  transform-origin: top;
-  background-image: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--color-silver) 16%, transparent) 25%,
-    color-mix(in srgb, var(--color-silver) 16%, transparent) 75%,
-    transparent
-  );
-}
-
-.hero-line-v[data-side="left"] {
-  left: max(0.5rem, calc(50% - 36rem));
-}
-
-.hero-line-v[data-side="right"] {
-  right: max(0.5rem, calc(50% - 36rem));
-}
-
-.hero-line-h {
-  position: absolute;
-  inset-inline: 0;
-  top: 6.5rem;
-  height: 1px;
-  transform-origin: left;
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--color-silver) 14%, transparent),
-    transparent
-  );
-}
-
 @keyframes hero-fade {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes hero-line-draw-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes hero-line-draw-x {
-  from {
-    transform: scaleX(0);
   }
 }
 
@@ -765,12 +699,6 @@ body::after {
   .hero-beam[data-beam="c"] {
     animation-duration: 21s;
     animation-direction: reverse;
-  }
-  .hero-line-v {
-    animation: hero-line-draw-y 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) 1.2s backwards;
-  }
-  .hero-line-h {
-    animation: hero-line-draw-x 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) 1.5s backwards;
   }
   [data-atmosphere="paused"] .hero-beam {
     animation-play-state: paused;
@@ -1127,4 +1055,100 @@ main[tabindex="-1"]:focus {
   70% {
     transform: translateY(-6px);
   }
+}
+
+/*
+ * The ramen bowl in Why I Build (RamenNod). Transform and opacity only; with reduced motion the
+ * bowl holds still and the leaf never shows.
+ */
+.leaf-fall {
+  opacity: 0;
+}
+
+@keyframes ramen-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.7rem);
+  }
+}
+
+/* Falls for the first half of the cycle, then waits out of sight. */
+@keyframes leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  5%,
+  42% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: translateY(85%);
+  }
+}
+
+@keyframes leaf-sway {
+  0%,
+  100% {
+    transform: translateX(-1.25rem) rotate(-35deg);
+  }
+  50% {
+    transform: translateX(1.25rem) rotate(55deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ramen-steam {
+    animation: ramen-steam 3.6s ease-in-out infinite;
+  }
+  .ramen-steam:nth-child(2) {
+    animation-delay: -1.2s;
+  }
+  .ramen-steam:nth-child(3) {
+    animation-delay: -2.4s;
+  }
+  .leaf-fall {
+    animation: leaf-fall 11s linear infinite;
+  }
+  .leaf-sway {
+    animation: leaf-sway 2.6s ease-in-out infinite;
+  }
+}
+
+/* The project screenshots that tilt after the pointer (DepthShot), fed by SpotlightCard. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .depth-shot {
+    transition: transform 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .spotlight:hover .depth-shot {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg))
+      rotateY(calc(var(--tx, 0) * 9deg)) translate3d(0, -0.75rem, 0) scale(1.03);
+  }
+}
+
+/*
+ * Marked phrases (ui/Marked). Gold by default; inside a green or amber project the stroke takes
+ * that project's accent. Both are bright enough to carry ink text.
+ */
+.mark {
+  background-color: var(--highlight);
+}
+
+[data-accent="green"] .mark,
+[data-accent="amber"] .mark {
+  background-color: var(--accent);
+}
+
+/* A white highlight reads as a text selection, so those cards mark in gold. */
+[data-highlight="bone"]:not([data-accent="green"], [data-accent="amber"]) .mark {
+  background-color: var(--color-hero-gold);
 }

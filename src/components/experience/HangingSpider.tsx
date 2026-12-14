@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/animations/gsap";
+import SpiderGlyph from "@/components/ui/SpiderGlyph";
 
 type HangingSpiderProps = {
   className?: string;
@@ -61,19 +62,7 @@ export default function HangingSpider({ className }: HangingSpiderProps) {
       {/* The hover lift sits on its own element so it never fights GSAP's transform. */}
       <div className="flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-4">
         <span className="h-14 w-px bg-silver/50" />
-        <svg viewBox="0 0 32 32" className="-mt-1 size-7 text-silver">
-          <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M12 13 L6 9 L3 4 M12 16 L5 15 L1 12 M12 19 L5 21 L2 26 M13 21 L8 26 L7 31" />
-            <path d="M20 13 L26 9 L29 4 M20 16 L27 15 L31 12 M20 19 L27 21 L30 26 M19 21 L24 26 L25 31" />
-          </g>
-          <circle cx="16" cy="9" r="3" className="fill-silver" />
-          <ellipse cx="16" cy="18" rx="5" ry="6" className="fill-bone" />
-          {/* The crimson hourglass: the theme's one red mark. */}
-          <path
-            d="M14.5 15.5 L17.5 15.5 L16 18 L17.5 20.5 L14.5 20.5 L16 18 Z"
-            className="fill-accent"
-          />
-        </svg>
+        <SpiderGlyph className="-mt-1 size-7 text-silver" />
       </div>
     </div>
   );

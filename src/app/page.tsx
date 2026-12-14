@@ -7,6 +7,7 @@ import Hero from "@/components/hero/Hero";
 import CurrentlyBuilding from "@/components/projects/CurrentlyBuilding";
 import SelectedWork from "@/components/projects/SelectedWork";
 import HowIBuild from "@/components/skills/HowIBuild";
+import ThreadSpider from "@/components/ui/ThreadSpider";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main id="main" className="flex flex-1 flex-col">
+      <ThreadSpider />
       <Hero />
       <About />
       <SelectedWork />

@@ -22,8 +22,8 @@ function markPlayed() {
 }
 
 /**
- * The first-load signature: a swarm of bats swoops across the screen and clears in about a
- * second and a half (engine in `bat-swarm.ts`). Once per browser session; never with reduced
+ * The first-load signature: a swarm of bats swoops in, circles the screen once and clears in about
+ * three seconds (engine in `bat-swarm.ts`). Once per browser session; never with reduced
  * motion. It is a decoration laid over the page, not a gate: the page is painted and usable
  * underneath the whole time (no pointer events, hidden from assistive tech), and the canvas is
  * removed when done.

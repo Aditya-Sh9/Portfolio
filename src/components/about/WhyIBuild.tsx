@@ -1,4 +1,5 @@
 import Reveal from "@/animations/gsap/Reveal";
+import RamenNod from "@/components/about/RamenNod";
 import Section from "@/components/layout/Section";
 import { SECTION_IDS, WHY_COPY } from "@/lib/constants";
 
@@ -10,7 +11,7 @@ export default function WhyIBuild() {
       <Reveal
         y={12}
         duration={1.1}
-        className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16"
+        className="relative mt-10 grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16"
       >
         <div className="max-w-2xl space-y-6 text-xl leading-relaxed text-silver md:text-2xl lg:col-span-7">
           {WHY_COPY.paragraphs.map((paragraph) => (
@@ -24,6 +25,8 @@ export default function WhyIBuild() {
             {WHY_COPY.closing}
           </p>
         </div>
+        {/* Beside the title on wide screens, so it adds no height; else after the text. */}
+        <RamenNod />
       </Reveal>
     </Section>
   );

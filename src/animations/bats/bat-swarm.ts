@@ -1,16 +1,16 @@
 import { gsap } from "@/animations/gsap";
 
 /**
- * The first-load bat swarm: a stream of bats swoops in from the top-left corner, dives, and
- * sweeps out past the bottom-right corner in about a second and a half. Plain silhouettes only
- * (no emblem or logo). Canvas 2D, one frame loop on gsap.ticker (shared with Lenis), never
- * touches layout.
+ * The first-load bat swarm: a stream of bats swoops in from the left, wheels once around the
+ * screen and leaves past the right edge, in about three seconds. Plain silhouettes only (no
+ * emblem or logo). Canvas 2D, one frame loop on gsap.ticker (shared with Lenis), never touches
+ * layout.
  *
- * Every bat follows the same curve (SWOOP, in viewport fractions), each in its own lane beside
- * it. The lanes fan out mid-flight so the stream fills the screen, and bats swell as they pass
- * the middle, as if the swarm brushes past the camera. Depth sets size, lane width and colour:
- * far bats are small and paler (haze), near ones big, ink-dark, with a faint silver rim so they
- * still read against the dark page.
+ * Every bat follows the same path (FLIGHT_PATH, in viewport fractions), each in its own lane
+ * beside it, so the stream reads as one flock going round. Bats swell as they pass the middle
+ * of the flight, as if the swarm brushes past the camera. Depth sets size, lane width and
+ * colour: far bats are small and paler (haze), near ones big, ink-dark, with a faint silver rim
+ * so they still read against the dark page.
  */
 
 type Bat = {
@@ -32,32 +32,85 @@ type Rgb = [number, number, number];
 type Point = [number, number];
 
 const MAX_DPR = 2;
-/** Launch window and flight time, in seconds: the whole swarm is over in ~1.5s. */
-const LAUNCH = 0.4;
-const FLIGHT_MIN = 0.85;
-const FLIGHT_SPREAD = 0.3;
+/** Launch window and flight time, in seconds: the whole swarm is over in ~3s. */
+const LAUNCH = 0.8;
+const FLIGHT_MIN = 1.9;
+const FLIGHT_SPREAD = 0.35;
 
 /**
- * The swoop as a cubic Bezier in viewport fractions: in from beyond the top-left corner, a
- * steep dive down the left side, a flattening sweep across, and out past the bottom-right.
+ * The route, as points a smooth curve passes through (viewport fractions): in from beyond the
+ * left edge, under, up the right side, back across the top, down the left (one full loop) and
+ * out to the right.
  */
-const SWOOP: readonly [Point, Point, Point, Point] = [
-  [-0.15, -0.2],
-  [0.12, 0.85],
-  [0.55, 0.45],
-  [1.2, 1.2],
+const FLIGHT_PATH: readonly Point[] = [
+  [-0.3, 0.05],
+  [0.12, 0.6],
+  [0.46, 0.82],
+  [0.82, 0.57],
+  [0.73, 0.2],
+  [0.44, 0.12],
+  [0.18, 0.4],
+  [0.36, 0.7],
+  [0.75, 0.66],
+  [1.35, 0.2],
 ];
+const SAMPLES_PER_LEG = 24;
 
-function bezier(t: number, w: number, h: number): { at: Point; dir: Point } {
-  const [p0, p1, p2, p3] = SWOOP;
-  const u = 1 - t;
-  const at = (i: 0 | 1) =>
-    u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i];
-  const slope = (i: 0 | 1) =>
-    3 * u * u * (p1[i] - p0[i]) +
-    6 * u * t * (p2[i] - p1[i]) +
-    3 * t * t * (p3[i] - p2[i]);
-  return { at: [at(0) * w, at(1) * h], dir: [slope(0) * w, slope(1) * h] };
+/** One coordinate of a Catmull-Rom curve between `p1` and `p2`. */
+function spline(p0: number, p1: number, p2: number, p3: number, t: number) {
+  return (
+    0.5 *
+    (2 * p1 +
+      (p2 - p0) * t +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
+      (3 * p1 - p0 - 3 * p2 + p3) * t * t * t)
+  );
+}
+
+/**
+ * The route for this screen, looked up by distance flown (0 to 1) so the flock keeps an even
+ * speed however far apart the points are. Returns the position and the direction of travel.
+ */
+function makeRoute(w: number, h: number) {
+  const points: Point[] = [];
+  const last = FLIGHT_PATH.length - 1;
+  for (let i = 0; i < last; i++) {
+    const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(
+      (k) => FLIGHT_PATH[Math.min(last, Math.max(0, k))],
+    );
+    for (let j = 0; j < SAMPLES_PER_LEG; j++) {
+      const t = j / SAMPLES_PER_LEG;
+      points.push([
+        spline(a[0], b[0], c[0], d[0], t) * w,
+        spline(a[1], b[1], c[1], d[1], t) * h,
+      ]);
+    }
+  }
+  points.push([FLIGHT_PATH[last][0] * w, FLIGHT_PATH[last][1] * h]);
+
+  const flown = [0];
+  for (let i = 1; i < points.length; i++) {
+    flown.push(
+      flown[i - 1] +
+        Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]),
+    );
+  }
+  const total = flown[flown.length - 1];
+
+  return (q: number): { at: Point; dir: Point } => {
+    const distance = q * total;
+    let low = 1;
+    let high = flown.length - 1;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (flown[mid] < distance) low = mid + 1;
+      else high = mid;
+    }
+    const [from, to] = [points[low - 1], points[low]];
+    const t = (distance - flown[low - 1]) / (flown[low] - flown[low - 1] || 1);
+    const dir: Point = [to[0] - from[0], to[1] - from[1]];
+    return { at: [from[0] + dir[0] * t, from[1] + dir[1] * t], dir };
+  };
 }
 
 type Segment = { to: Point; via?: Point };
@@ -233,7 +286,9 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
   const end = Math.max(...bats.map((b) => b.start + b.duration));
   // Sizes are tuned on a 900px-tall screen; scale them so phones get the same coverage.
   const unit = Math.min(width, height) / 900;
-  const laneWidth = Math.min(width, height) * 0.45;
+  // Narrow enough that the loop stays a loop.
+  const laneWidth = Math.min(width, height) * 0.24;
+  const route = makeRoute(width, height);
 
   const began = performance.now();
   let finished = false;
@@ -254,9 +309,9 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
     for (const bat of bats) {
       const p = (t - bat.start) / bat.duration;
       if (p <= 0 || p >= 1) continue;
-      // Half linear, half smoothstep: it accelerates into the dive, then glides out.
-      const q = 0.5 * p + 0.5 * p * p * (3 - 2 * p);
-      const { at, dir } = bezier(q, width, height);
+      // Mostly steady, with a little ease in and out.
+      const q = 0.75 * p + 0.25 * p * p * (3 - 2 * p);
+      const { at, dir } = route(q);
       const length = Math.hypot(dir[0], dir[1]) || 1;
       const swell = Math.sin(Math.PI * q); // 0 at the corners, 1 mid-flight
       // Lanes fan out mid-flight; near bats get wider lanes (parallax).
@@ -276,11 +331,11 @@ export function playBatSwarm(canvas: HTMLCanvasElement, onDone: () => void): () 
       }
 
       const haze = bat.depth;
-      ctx!.globalAlpha = clamp01(p / 0.08) * clamp01((1 - p) / 0.08);
+      ctx!.globalAlpha = clamp01(p / 0.05) * clamp01((1 - p) / 0.05);
       ctx!.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * sx, dpr * sy);
-      // Bank into the dive: tilt part of the way towards the direction of travel.
+      // Bank with the climb and dive. (The sine stays smooth when the flock turns back.)
       ctx!.rotate(
-        0.45 * Math.atan2(dir[1], dir[0]) + bat.roll + Math.sin(t * 5 + bat.phase) * 0.12,
+        0.6 * (dir[1] / length) + bat.roll + Math.sin(t * 5 + bat.phase) * 0.12,
       );
 
       const pose = batPose(bat.phase + t * Math.PI * 2 * bat.flapHz);

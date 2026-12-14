@@ -69,6 +69,9 @@ export default function SpotlightCard({
       const box = card.getBoundingClientRect();
       card.style.setProperty("--sx", `${clientX - box.left}px`);
       card.style.setProperty("--sy", `${clientY - box.top}px`);
+      // -1 to 1 from the middle of the card, for anything inside that tilts (DepthShot).
+      card.style.setProperty("--tx", `${((clientX - box.left) / box.width) * 2 - 1}`);
+      card.style.setProperty("--ty", `${((clientY - box.top) / box.height) * 2 - 1}`);
     });
   }
 

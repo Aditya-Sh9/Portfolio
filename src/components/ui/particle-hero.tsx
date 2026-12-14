@@ -13,7 +13,7 @@ const AIM_GAIN = 60;
 const AIM_MAX = 24;
 
 /**
- * The hero's lighting and atmosphere: soft silver light beams, a few hairlines and drifting
+ * The hero's lighting and atmosphere: soft silver light beams and a little drifting
  * dust, all behind the hero copy. Decorative only: the copy never waits on this, and every
  * colour comes from the design tokens.
  *
@@ -30,7 +30,6 @@ export function ParticleHero() {
   const beamsRef = useRef<HTMLDivElement>(null);
   const aimRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const linesRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
@@ -136,8 +135,7 @@ export function ParticleHero() {
             { yPercent: 0, opacity: 1 },
             { yPercent: 8, opacity: 0.15 },
             0,
-          )
-          .fromTo(linesRef.current, { opacity: 1 }, { opacity: 0 }, 0);
+          );
         const content = section.querySelector<HTMLElement>("[data-hero-content]");
         if (content) {
           // The copy dims late (ease-in), so it stays readable while it is still on screen.
@@ -186,13 +184,6 @@ export function ParticleHero() {
         <canvas ref={canvasRef} className="hero-fade size-full" />
       </div>
 
-      <div ref={linesRef} className="absolute inset-0">
-        <div className="hero-line-v" data-side="left" />
-        <div className="hero-line-v" data-side="right" />
-        <div className="hero-line-h" />
-        <span aria-hidden className="reg-mark hero-reg hero-fade" data-side="left" />
-        <span aria-hidden className="reg-mark hero-reg hero-fade" data-side="right" />
-      </div>
     </div>
   );
 }
