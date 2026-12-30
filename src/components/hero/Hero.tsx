@@ -1,8 +1,12 @@
 import { ArrowDown } from "lucide-react";
+import FallWord from "@/components/den/FallWord";
 import HeroWeb from "@/components/hero/HeroWeb";
 import { LINK_STYLES } from "@/components/ui/ExternalLink";
 import { ParticleHero } from "@/components/ui/particle-hero";
 import { HERO_COPY, SECTION_IDS, SITE } from "@/lib/constants";
+
+/** The quote, around the one word in it that does something. */
+const [BEFORE_FALL, AFTER_FALL] = HERO_COPY.quote.split("fall");
 
 export default function Hero() {
   return (
@@ -43,7 +47,11 @@ export default function Hero() {
             data-hero="quote"
             className="speech mt-6 max-w-[19rem] px-5 py-4 text-base leading-snug text-silver md:mt-0 md:mb-10 lg:mt-20 lg:mb-0 lg:-ml-24 lg:max-w-[22rem] lg:self-start lg:text-xl"
           >
-            <p>&ldquo;{HERO_COPY.quote}&rdquo;</p>
+            <p>
+              &ldquo;{BEFORE_FALL}
+              <FallWord>fall</FallWord>
+              {AFTER_FALL}&rdquo;
+            </p>
           </blockquote>
         </div>
 

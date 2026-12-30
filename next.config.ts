@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       cache("/projects/:slug/:file(.+\\.(?:webp|mp4))", MODERATE),
       cache("/projects/:slug/:file(.+-(?:\\d{8}|v\\d+)\\.(?:webp|mp4))", IMMUTABLE),
       cache("/icons/:path*", MODERATE),
+      cache("/den/:path*", MODERATE),
     ];
   },
 };

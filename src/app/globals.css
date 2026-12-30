@@ -1152,3 +1152,167 @@ main[tabindex="-1"]:focus {
 [data-highlight="bone"]:not([data-accent="green"], [data-accent="amber"]) .mark {
   background-color: var(--color-hero-gold);
 }
+
+/*
+ * The Den: the hidden 3D version (src/den, components/den). `.den-word` is the way in: the word
+ * "fall" in the hero quote, which stutters like a failing lamp once in a while.
+ */
+.den-word {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.den-word:hover {
+  color: var(--color-hero-red);
+}
+
+@keyframes den-flicker {
+  0%,
+  90%,
+  92.2%,
+  94.6%,
+  100% {
+    opacity: 1;
+  }
+  91%,
+  93.4% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .den-word {
+    animation: den-flicker 7s linear 4s infinite;
+  }
+
+  .den-hud,
+  .den-loading,
+  .den-map {
+    animation: hero-fade 0.4s ease-out backwards;
+  }
+
+  .den-loading {
+    animation-delay: 1.5s;
+  }
+
+  /* A caption lands like a stamp once the camera has started to move. */
+  .den-caption > * {
+    animation: den-land 0.32s cubic-bezier(0.16, 0.84, 0.3, 1) 0.18s backwards;
+  }
+
+  .den-caption > :nth-child(2) {
+    animation-delay: 0.28s;
+  }
+
+  .den-caption > :nth-child(3) {
+    animation-delay: 0.38s;
+  }
+
+  .den-strip {
+    animation: den-strip-in 0.35s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+  }
+}
+
+@keyframes den-land {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) rotate(-1.5deg) scale(1.04);
+  }
+}
+
+@keyframes den-strip-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Sound, the way comics write it. It takes itself away (`onAnimationEnd`), so it always animates. */
+.den-cry {
+  color: var(--accent);
+  -webkit-text-stroke: 0.09em var(--color-ink);
+  paint-order: stroke fill;
+  transform: rotate(-8deg);
+  animation: den-cry-calm 1.1s linear both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .den-cry {
+    animation: den-cry 1.1s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  }
+}
+
+@keyframes den-cry {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1.08);
+  }
+  26%,
+  75% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.02);
+  }
+}
+
+@keyframes den-cry-calm {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Printed paper: a hard shadow, and dots of the station's colour in one corner. */
+.den-paper {
+  position: relative;
+  box-shadow: 6px 6px 0 0 var(--color-ink);
+}
+
+.den-paper::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 7rem;
+  height: 5rem;
+  background: radial-gradient(color-mix(in srgb, var(--accent) 70%, transparent) 1.5px, transparent 2px) 0 0 / 7px 7px;
+  mask-image: linear-gradient(315deg, #000, transparent 55%);
+  pointer-events: none;
+}
+
+/* While the page is in pieces (or gone), the real one is out of sight. */
+html[data-den] :is(header, main) {
+  visibility: hidden;
+}
+
+/* The Den fills the screen, scrollbar track included. Only once it is open: the page's pieces are
+   measured with the track in place. */
+html[data-den="open"] {
+  scrollbar-gutter: auto;
+}
+
+/* In a layer, so utilities such as `pointer-coarse:hidden` still win. */
+@layer components {
+  .den-key {
+    display: inline-grid;
+    min-width: 1.6rem;
+    place-items: center;
+    border: 2px solid var(--color-steel);
+    background-color: var(--color-ink);
+    padding: 0 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    color: var(--color-bone);
+  }
+}
