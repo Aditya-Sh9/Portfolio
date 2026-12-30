@@ -62,7 +62,7 @@ I designed and built SOLACE end-to-end, including the product flow, architecture
   }}
 >
 
-Mood, energy, sleep, water, sunlight, stress, symptoms, food — in under two minutes.
+Mood, energy, sleep, water, sunlight, stress, symptoms, food — in under two minutes. A slider you don’t touch is saved as “not logged” rather than as a default value, so the patterns only use what you actually said.
 
 </Feature>
 
@@ -80,7 +80,7 @@ Mood, energy, sleep, water, sunlight, stress, symptoms, food — in under two mi
 
 A rule engine maps symptom patterns to possible nutrient and lifestyle flags (iron, vitamin D, magnesium, B12, vitamin C, sleep debt, dehydration, sedentary behavior, sustained stress), sourced from peer-reviewed nutrition research.
 
-Gemini turns those flags into warm, specific, hedged language — never “you have a deficiency,” always “there might be a pattern here.”
+Gemini writes the warm, hedged wording — never “you have a deficiency,” always “there might be a pattern here.” It writes reusable sentences with blanks, and SOLACE’s own server fills in your numbers, so nothing you log is ever sent to Gemini.
 
 </Feature>
 
@@ -99,7 +99,7 @@ scikit-learn, trained per-user and stateless. It learns your data after 14+ chec
 
 </Feature>
 
-<Note>Screenshots are from a demo account with 45 days of seeded check-ins, running the current SOLACE build.</Note>
+<Note>Screenshots are from a demo account with 45 days of seeded check-ins, running SOLACE.</Note>
 
 </CaseSection>
 
@@ -127,7 +127,7 @@ Three independently deployed services:
   edges={[
     { from: "client", to: "api", kind: "sync" },
     { from: "api", to: "db", label: "Prisma", kind: "sync" },
-    { from: "api", to: "gemini", label: "insight cards", kind: "sync" },
+    { from: "api", to: "gemini", label: "Reusable phrases, scheduled", kind: "async" },
     { from: "api", to: "ml", label: "GET /api/patterns, decoupled", kind: "async" },
   ]}
 />
@@ -135,7 +135,8 @@ Three independently deployed services:
 - The frontend never talks to the database, Gemini, or the ML service directly — everything routes through the backend.
 - `GET /api/patterns` is decoupled from the main dashboard load and has a 4-second timeout: if the ML service is slow, asleep, or fails, the prediction card is silently hidden rather than blocking the dashboard.
 - Journal encryption happens entirely in the browser (Web Crypto: PBKDF2 → AES-GCM 256). The key comes from your password (or a journal passphrase for Google-only accounts) and never leaves the browser; the server stores only ciphertext, so it can’t read a page even with full database access.
-- Gemini models are configuration, not code: the backend tries a chain of Flash models and falls back to pre-written copy if none answer, logging why.
+- Gemini is never called while someone is waiting. A scheduled job checks every six hours whether the phrase library needs topping up and sends only topic names. A refresh then picks saved phrases and fills in that person’s numbers on SOLACE’s own server.
+- Gemini models are configuration, not code: the job tries a chain of Flash models, logs why if none answer, and pre-written starter lines cover any gap.
 
 <Note>The backend and ML service run on Render’s free tier, which sleeps after 15 minutes of inactivity — the first request after a while can take 30–50 seconds to wake up.</Note>
 
@@ -172,13 +173,13 @@ Three independently deployed services:
   <Decision
     n="03"
     title="Rule engine decides, Gemini writes"
-    why="The rule engine is responsible for the deterministic wellness signals/flags, while Gemini turns those signals into warm, human-readable insight copy. This keeps the important decision logic deterministic and testable instead of asking an LLM to independently decide whether a user has a particular signal."
+    why="The rule engine is responsible for the deterministic wellness signals/flags, while Gemini supplies warm, human-readable sentences with blanks for the backend to fill. This keeps the important decision logic deterministic and testable instead of asking an LLM to independently decide whether a user has a particular signal, and it means Gemini never needs to see a check-in."
     tradeoff="It requires maintaining two layers instead of letting one AI model do everything, but it gives much better control, testability, and consistency."
   />
   <Decision
     n="04"
     title="Gemini Flash"
-    why="SOLACE needs fast, lightweight text generation rather than a large reasoning model. It is used mainly for synthesizing already-structured signals into concise, warm insight cards, so a faster model with low inference cost was a better fit. The implementation also includes rate limiting, caching/storage of generated insights, and fallback copy when Gemini is unavailable."
+    why="SOLACE needs fast, lightweight text generation rather than a large reasoning model. It is used only to write short, reusable phrases for fixed topics, so a faster model with low inference cost was a better fit. The phrases are checked, stored and reused, and pre-written copy takes over when Gemini is unavailable."
   />
   <Decision
     n="05"
@@ -204,7 +205,7 @@ Three independently deployed services:
     },
     {
       title: "Keeping Gemini from sounding like it was diagnosing someone",
-      body: "Because SOLACE is a wellness product rather than a medical application, I treated the AI output as a constrained generation problem rather than trusting the model’s wording by default. Gemini is given structured signals from the rule engine, prompts are designed around non-clinical language, and generated text passes through a tone validator with 19 banned phrases. There is also fallback copy and a “not medical advice” disclaimer on insight cards.",
+      body: "Because SOLACE is a wellness product rather than a medical application, I treated the AI output as a constrained generation problem rather than trusting the model’s wording by default. Gemini only writes phrases for fixed topics, prompts are designed around non-clinical language, and every phrase has to pass a check before it is saved. The check blocks 23 banned phrases, and also rejects invented numbers, instructions, absolute claims, illness words and sentences with no hedge. There is also fallback copy and a “not medical advice” disclaimer on insight cards.",
     },
     {
       title: "Deferring emotion classification to Phase 7",
@@ -220,16 +221,17 @@ Three independently deployed services:
 <FactList
   variant="project"
   facts={[
-    { value: "182", label: "Automated tests" },
+    { value: "254", label: "Unit tests" },
     { value: "9", label: "Rule-engine rules" },
-    { value: "19", label: "Banned phrases" },
+    { value: "23", label: "Banned phrases" },
   ]}
 />
 
 ### Testing
 
-- **122 backend tests (Vitest)** cover areas including the rule engine, the Gemini tone validator and the ML client.
-- **60 ML-service tests (pytest)** cover feature preparation and the model’s training, sanity, stability and confidence gates.
+- **190 backend unit tests (Vitest)** cover areas including the rule engine, the tone and phrase checks, how insight cards are put together, and the ML client.
+- **64 ML-service unit tests (pytest)** cover feature preparation, the model’s training, sanity, stability and confidence gates, and which day a prediction is for.
+- One group of tests guards privacy: it fails if a request path could reach Gemini.
 - Browser end-to-end checks on top of both suites.
 
 ### Rule engine
@@ -240,8 +242,9 @@ Nine rules: five deficiency-related rules (iron, vitamin D, magnesium, B12, vita
 
 - Supabase authentication with session verification on API routes.
 - Zod validation at API boundaries, and Prisma parameterized queries.
-- Rate limiting, sanitized markdown, and environment-variable separation.
-- Gemini is kept behind the backend rather than being exposed directly to the frontend.
+- Rate limits counted per person once signed in, security headers with a content security policy, sanitized markdown, and environment-variable separation.
+- Gemini is kept behind the backend and only ever receives topic names, never anything a person logged.
+- A privacy page in the app that explains all of this in plain language.
 
 </CaseSection>
 

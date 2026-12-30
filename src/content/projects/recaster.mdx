@@ -20,7 +20,7 @@ export const sections = [
 
 Recaster is a Windows tray app that converts, shrinks and edits files without leaving File Explorer. Hold Shift over a file, a small tabbed popup appears next to it with only the choices that make sense for that file, and one click saves the result beside the original. Pictures (including HEIC), video, audio, PDFs, Office documents, Markdown and data files all work, and everything runs on your own PC.
 
-It’s a solo project, now at v1.1.1, with a per-user installer, a portable zip, offline guides, and its own download page.
+It’s a solo project, now at v1.1.2, with a per-user installer, a portable zip, offline guides, and its own download page.
 
 ### Why I built it
 
@@ -111,7 +111,9 @@ Share presets size the file for WhatsApp, Discord (under 19 MB), Twitter or emai
 
 <CaseSection index="03" title={sections[2].title}>
 
-No uploads, no account, no telemetry. No network code at all: nothing in the source imports a networking library, and the “Check for updates” menu item only opens the GitHub releases page in your browser.
+No uploads, no account, no telemetry. Conversions are 100% offline.
+
+The one thing Recaster can go online for is to tell you about a new version, and that stays off until you switch it on. When it’s on, the app reads one small file from its website once a day. It sends no version number, no identifier and nothing about you or your files, though the site sees your IP address, as any website does. It never downloads or installs anything.
 
 It never overwrites or edits your original, and shows no video previews: only pictures get a tiny local thumbnail. It doesn’t log keys either. It reads the Shift and Esc state and registers the number keys only while the popup is on screen, with no keyboard hook.
 
@@ -162,6 +164,7 @@ One per-user Windows process, plus short-lived helpers:
   items={[
     { label: "App", value: "Python 3.10, PySide6 (Qt 6), Windows UI Automation, Shell COM, named pipes" },
     { label: "Converters", value: "FFmpeg, Pillow and pillow-heif, pypdfium2, Pandoc (optional), Microsoft Office via COM (optional)" },
+    { label: "Testing", value: "pytest, Hypothesis (property-based tests)" },
     { label: "Release", value: "PyInstaller, Inno Setup per-user installer, portable zip, SHA-256 checksums" },
     { label: "Site", value: "A static download page on Vercel, with a demo that runs on made-up files" },
   ]}
@@ -174,9 +177,9 @@ One per-user Windows process, plus short-lived helpers:
 <DecisionGrid>
   <Decision
     n="01"
-    title="Offline, with no networking code at all"
-    why="A file converter sees personal files, so the strongest promise is that nothing can leave the PC. Instead of a setting that is off by default, the source simply has no networking library, which anyone can verify by searching it."
-    tradeoff="No update checker. The tray menu only opens the releases page, so users update by hand."
+    title="Offline, with one opt-in exception"
+    why="A file converter sees personal files, so converting never uses the network. Up to 1.1.1 the app had no networking code at all, which also left no way to tell people about a security fix. Version 1.1.2 added a new-version notice that is off by default. It lives in a single source file, and a unit test fails if any other file gains network access."
+    tradeoff="“No network code” was a simpler promise to make. Updates are still installed by hand, from the releases page."
   />
   <Decision
     n="02"
@@ -227,6 +230,10 @@ One per-user Windows process, plus short-lived helpers:
       title: "A popup you can reach but that never steals focus",
       body: "The popup is placed flush against the file so the pointer can travel from file to popup without leaving the hover zone, it never takes keyboard focus, and it hides instantly when the pointer leaves both. Getting that to feel right took several rounds of tuning the timings, down to a 175 ms fade in and 125 ms out.",
     },
+    {
+      title: "Links that hide from the filter",
+      body: "Office loads linked pictures and templates by itself, so Recaster removes web links from a document before Office opens it. Tests with links written in unusual but valid ways got past the first version: an address containing “>”, or a part of the file stored as UTF-16. The filter now catches those, along with single-quoted links, character codes and fields split into pieces. Old .doc and .ppt files can’t be cleaned this way.",
+    },
   ]}
 />
 
@@ -237,15 +244,19 @@ One per-user Windows process, plus short-lived helpers:
 <FactList
   variant="project"
   facts={[
-    { value: "216", label: "Automated tests" },
-    { value: "0", label: "Network calls" },
+    { value: "303", label: "Unit tests" },
+    { value: "30", label: "Real-converter tests" },
     { value: "4,020", label: "Simulated hovers" },
   ]}
 />
 
 ### Testing
 
-- 216 pytest tests, no GUI needed: the routing table and allow-list, path validation, the pipe’s message schema, settings sanitising, and real runs on generated files for the share limits, size targets, metadata removal and PDF tools, plus checks that documents cannot make the app go online or read other files.
+- **303 unit tests (pytest)** check the app’s own rules without starting another program: the routing table and allow-list, path validation, the pipe’s message schema, settings sanitising, batches that finish exactly once after errors and cancels, which icon is under the pointer, and the bitrate plan that keeps a video under its size limit.
+- **30 more tests run the real converters** (FFmpeg, Word, Excel and Pandoc) on generated files.
+- Property-based tests with Hypothesis check rules that must hold for any input: times, sizes, page lists, CSV values and photo metadata.
+- The update check has its own tests: no request while it is off, at most one a day when it is on, and unexpected answers are ignored.
+- Writing 73 of these tests for 1.1.2 exposed bugs that are now fixed: disguised web links in documents, “1,500 MB” read as 1.5 MB, times shown as 0:60.00, and subtitles dropped from MP4 copies without a word.
 - A documentation test fails if a setting is added without its description.
 - On v1.0, memory was checked over 4,020 simulated hovers driving the real app: private memory went from 65.3 MB to 69.8 MB and stayed flat over the last 2,000.
 
@@ -267,6 +278,8 @@ Measured on a Ryzen 7 laptop with an RTX 5060, on generated test files:
 
 - Everything untrusted is validated twice: file paths (no network paths, streams or links out of the folder), the named pipe’s messages (exact keys, size cap, per-user access), and saved settings.
 - No shell is ever used: converters get argument lists, FFmpeg is limited to local files, and Pandoc runs sandboxed.
+- Web links that load by themselves are stripped from a document before Office opens it.
+- If a conversion can’t keep everything, such as subtitles in an MP4, Recaster says so and always keeps the original.
 - Office files open read-only in a private instance with macros force-disabled, and the watchdog only ever stops the process Recaster started.
 - The release build scans every file for the builder’s user name and paths before it will finish.
 
@@ -276,7 +289,7 @@ Measured on a Ryzen 7 laptop with an RTX 5060, on generated test files:
 
 <CaseSection index="08" title={sections[7].title}>
 
-Version 1.0.0 shipped on 8 December 2026 and 1.1.0, which added the tabs, share presets, size limits and PDF tools, on 10 December, followed the same day by 1.1.1 with security and bug fixes. Each release has an installer, a portable zip, checksums, a Friendly guide for users and a Technical guide (architecture, data flow and threat model) that ship inside the download. The source is public under the MIT licence.
+Version 1.0.0 shipped on 8 December 2026 and 1.1.0, which added the tabs, share presets, size limits and PDF tools, on 10 December, followed the same day by 1.1.1 with security and bug fixes. Version 1.1.2, on 24 December, closed the disguised-link gaps, added the optional new-version notice and a What’s new window, and brought the unit tests to 303. Each release has an installer, a portable zip, checksums, a Friendly guide for users and a Technical guide (architecture, data flow and threat model) that ship inside the download. The source is public under the MIT licence.
 
 I also built the download page, with a demo of the real popup on made-up files, and the 36-second launch video at the top of this page.
 
@@ -292,7 +305,7 @@ I also built the download page, with a demo of the real popup on made-up files, 
     },
     {
       title: "Privacy is easier to prove than to promise",
-      body: "Having no network code at all, plus a build step that fails on personal paths, is a stronger claim than a policy, and it is something anyone can check.",
+      body: "Keeping all network access in one opt-in file, with a test that fails if it spreads and a build step that fails on personal paths, is a stronger claim than a policy, and it is something anyone can check.",
     },
     {
       title: "Shipping includes everything around the app",

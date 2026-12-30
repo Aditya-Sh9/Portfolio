@@ -206,7 +206,7 @@ Identity, live workspace data, logs and files each live where they fit best:
     { label: "Frontend", value: "React 19, React Router 7, Vite, Tailwind CSS v4, GSAP, Recharts, @hello-pangea/dnd, Lucide, Socket.io client" },
     { label: "Backend", value: "Node.js 22, Express 5, Socket.io, Firebase Admin SDK, Mongoose, Nodemailer, node-cron, Helmet, express-rate-limit" },
     { label: "Data", value: "Cloud Firestore, MongoDB, Cloud Storage, Firebase Authentication" },
-    { label: "Testing", value: "Firebase Emulator Suite, @firebase/rules-unit-testing, Playwright, axe-core, ESLint" },
+    { label: "Testing", value: "node:test, Vitest, Firebase Emulator Suite, @firebase/rules-unit-testing, Playwright, axe-core, ESLint" },
     { label: "Deploy", value: "Vercel (frontend), Firebase and MongoDB (data)" },
   ]}
 />
@@ -225,7 +225,7 @@ Identity, live workspace data, logs and files each live where they fit best:
   <Decision
     n="02"
     title="Status and XP belong to the server"
-    why="Firestore lets clients write directly, and an early version allowed people to raise their own XP or make themselves admin. Status, completion and XP now change only through a server transaction, and the security rules forbid clients from writing those fields."
+    why="Firestore lets clients write directly, and an early version allowed people to raise their own XP or make themselves admin. Status, completion and XP now change only through a server transaction, and the security rules forbid clients from writing those fields. The decision itself is a pure function with no database or clock in it, so every XP case can be unit tested."
     tradeoff="A status change takes a round trip, so the interface applies it optimistically and reconciles afterwards."
   />
   <Decision
@@ -267,7 +267,7 @@ Identity, live workspace data, logs and files each live where they fit best:
     },
     {
       title: "Fair gamification",
-      body: "Stopping XP farming, for example through throwaway tasks or repeated re-completion, led to per-completion XP records and a daily cap that is restored correctly when a task is reopened.",
+      body: "Stopping XP farming, for example through throwaway tasks or repeated re-completion, led to per-completion XP records and a daily cap that is restored correctly when a task is reopened. A unit test caught one more case: reopening an old task after a season reset could push a score below zero. A reopened task now never takes more than the person still has.",
     },
     {
       title: "Two databases, one identity",
@@ -287,16 +287,18 @@ Identity, live workspace data, logs and files each live where they fit best:
 <FactList
   variant="project"
   facts={[
-    { value: "57", label: "Security-rule tests" },
-    { value: "52", label: "API tests" },
+    { value: "93", label: "Unit tests" },
+    { value: "43", label: "Security-rule tests" },
     { value: "62", label: "Browser checks" },
   ]}
 />
 
 ### Testing
 
-- 57 tests run against the Firebase Emulator Suite and cover privilege escalation, XP tampering, impersonation and upload restrictions.
-- 52 API tests cover authentication, XP awarding and caps, dependencies, recurrence, seasons, messaging and cascading deletes.
+- **57 backend unit tests (node:test)** cover XP awards and the daily cap, blockers, recurring tasks, time zones, and who gets past sign-in on both the API and the sockets.
+- **36 frontend unit tests (Vitest)** cover board order, due dates, filters and upload messages.
+- **43 security-rule tests** run in the Firebase emulator and cover privilege escalation, XP tampering, impersonation and upload restrictions. Eight more run the task-status endpoint against an emulated Firestore.
+- On the rules and controller as they were, nine of those 51 emulator tests failed, each on a real bug. A comment could be edited to look like someone else wrote it, and only a task’s first 20 blockers were checked.
 - 62 browser checks run with Playwright as both an admin and an employee, including phone-sized layouts.
 - Automated WCAG 2.2 AA scans of the main dashboard pages report no serious or critical issues.
 
@@ -304,7 +306,10 @@ Identity, live workspace data, logs and files each live where they fit best:
 
 - Helmet headers, strict CORS and rate limiting on the API, and a token revocation check on every request and socket.
 - Users can’t change their own role or XP, write server-owned task fields, read other people’s notifications or upload outside their own folder.
+- Comments can’t be handed to another author by editing them, and file types a browser could run are refused.
 - Sockets take the sender’s identity from the verified token, never from the message.
+
+<Note>File attachments are built and their rules are tested, but Cloud Storage isn’t switched on for the hosted version, so uploading a file there shows a message instead.</Note>
 
 </CaseSection>
 
@@ -340,7 +345,7 @@ The rebrand covered the name, the mark (steps climbing to a dot for “done”),
     },
     {
       title: "Test the rules like code",
-      body: "Running the security rules against an emulator, with tests that try to cheat, caught problems that clicking around never would.",
+      body: "Running the security rules against an emulator, with tests that try to cheat, caught problems that clicking around never would, such as a comment that could change its author.",
     },
   ]}
 />

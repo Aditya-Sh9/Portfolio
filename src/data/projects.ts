@@ -65,7 +65,8 @@ export const SOLACE: ActiveProject = {
     "Gemini API",
   ],
   facts: [
-    { value: "182", label: "Automated tests" },
+    // 190 backend (Vitest) + 64 ML service (pytest), run 2026-12-30.
+    { value: "254", label: "Unit tests" },
     { value: "3", label: "Deployed services" },
   ],
   accent: "red",
@@ -119,7 +120,8 @@ export const LEXIUM: Project = {
   facts: [
     { value: "6", label: "Provider types" },
     { value: "3", label: "User roles" },
-    { value: "50+", label: "Test transactions" },
+    // 63 PHPUnit + 49 Vitest, run 2026-12-30. The 36 feature tests are counted separately.
+    { value: "112", label: "Unit tests" },
   ],
   accent: "bone",
   highlight: "gold",
@@ -152,7 +154,8 @@ export const CURSUS: Project = {
     // Bebas has no lowercase, so the unit lives in the label.
     { value: "<2", label: "Sec. update latency" },
     { value: "4", label: "Task views" },
-    { value: "10", label: "Test workspaces" },
+    // 57 backend (node:test) + 36 frontend (Vitest), run 2026-12-30. The 51 emulator tests are separate.
+    { value: "93", label: "Unit tests" },
   ],
   accent: "amber",
   highlight: "bone",
@@ -165,8 +168,9 @@ export const CURSUS: Project = {
   hasCaseStudy: true,
 };
 
-// Windows tray app, v1.1.0 released 2026-12-10. Facts: 132 pytest tests and 73 MB idle (repo README,
-// measured with tools/benchmark.py), no networking import anywhere in src/.
+// Windows tray app, v1.1.2 released 2026-12-24. Facts: 303 unit tests (plus 30 with real converters) and
+// 73 MB idle (repo README, tools/benchmark.py). Conversions never use the network; the only request the app
+// can make is the opt-in new-version check in src/updates.py.
 export const RECASTER: Project = {
   slug: "recaster",
   title: "Recaster",
@@ -184,9 +188,9 @@ export const RECASTER: Project = {
   status: "Live",
   stack: ["Python", "PySide6", "FFmpeg", "pypdfium2", "Windows UI Automation"],
   facts: [
-    { value: "216", label: "Automated tests" },
+    { value: "303", label: "Unit tests" },
     { value: "73", label: "MB memory at idle" },
-    { value: "0", label: "Network calls" },
+    { value: "0", label: "Files uploaded" },
   ],
   accent: "green",
   highlight: "bone",

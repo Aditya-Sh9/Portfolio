@@ -5,8 +5,9 @@ export const sections = [
   { index: "04", title: "Architecture" },
   { index: "05", title: "Key decisions" },
   { index: "06", title: "Challenges" },
-  { index: "07", title: "Honest limits" },
-  { index: "08", title: "What I learned" },
+  { index: "07", title: "Quality and safety" },
+  { index: "08", title: "Honest limits" },
+  { index: "09", title: "What I learned" },
 ];
 
 <VideoSlot
@@ -31,7 +32,7 @@ Citizens who need legal help, and the professionals who serve them. A third role
 
 ### My role
 
-I designed and built it end to end: the data model, the Laravel REST API, the React front end for all three roles, the authentication paths, and the escrow rules.
+I designed and built it end to end: the data model, the Laravel REST API, the React front end for all three roles, the authentication paths, the escrow rules, and the tests that hold them in place.
 
 </CaseSection>
 
@@ -199,7 +200,7 @@ Platform totals, pending provider applications and recent registrations. Nobody 
   }}
 >
 
-Escrow shows what is held, what can be released and what is blocked, and a locked row says why. The release button only works once the linked case is resolved or closed.
+Escrow shows what is held, what can be released and what is blocked, and a locked row says why. The release button only works once the linked case is resolved or closed and no complaint about it is still open.
 
 </Feature>
 
@@ -222,10 +223,11 @@ Every case moves through a fixed set of statuses, and each change adds a timelin
 
 Payment follows the case:
 
-1. When the provider marks the consultation complete, a transaction is created in **escrow** for the quoted fee.
+1. When the provider marks the consultation complete, a transaction is created in **escrow** for the quoted fee. A free service puts nothing in escrow.
 2. The provider keeps progressing the case and the citizen sees each step.
-3. Only an administrator can release the funds, and only once the case is **resolved** or **closed**. Any earlier attempt is rejected by the API.
-4. The citizen is then prompted to leave a review, which updates the provider’s rating.
+3. Only an administrator can release the funds, and only once the case is **resolved** or **closed** and every complaint about it has been settled. Any earlier attempt is rejected by the API.
+4. Once the provider has been paid, a resolved case can’t be reopened.
+5. The citizen is then prompted to leave a review, which updates the provider’s rating.
 
 Escrow here is a ledger rule enforced by the API, not a payment gateway. No real money moves (see the limits below).
 
@@ -265,6 +267,7 @@ On the front end a protected route checks role and approval state, so a pending 
     { label: "Backend", value: "Laravel 13, PHP 8.4, kreait/firebase-php" },
     { label: "Database", value: "MongoDB Atlas (laravel-mongodb)" },
     { label: "Auth", value: "Firebase Authentication (citizens, providers), separate admin login" },
+    { label: "Testing", value: "PHPUnit (unit and feature tests), Vitest" },
     { label: "Tooling", value: "Docker" },
     { label: "Deploy", value: "Vercel (frontend), Render (backend)" },
   ]}
@@ -295,12 +298,12 @@ On the front end a protected route checks role and approval state, so a pending 
   <Decision
     n="04"
     title="Escrow as a state machine"
-    why="Funds go from escrow to cleared only through an admin action, and only when the case is resolved or closed. The rule lives in the API, so no screen can bypass it."
+    why="Funds go from escrow to cleared only through an admin action, and only when the case is finished and no complaint is active. One small class makes that decision for every route that can release money, so the routes can’t disagree and no screen can bypass it."
   />
   <Decision
     n="05"
     title="Prices come from the provider’s services"
-    why="A case is filed against a published service and its quoted price is resolved on the server, so a citizen can’t change the fee in the request."
+    why="A case is filed against a published service and its quoted price is resolved on the server, so a citizen can’t change the fee in the request. Providers type prices as free text, so one parser reads them all: a range is charged at its lower amount and “Free” is zero."
   />
 </DecisionGrid>
 
@@ -316,11 +319,15 @@ On the front end a protected route checks role and approval state, so a pending 
     },
     {
       title: "Making money rules impossible to skip",
-      body: "The release of escrowed funds depends on the case status, and both can change independently. I put the check inside the release action and made it return a clear error otherwise, so the interface only reflects the rule.",
+      body: "The release of escrowed funds depends on the case status, and both can change independently. I first put the check inside the release action. Tests then showed a second way out: closing a complaint could release the payment while the case was still open. Both routes now ask the same rule, and the escrow list uses it too, so what an administrator sees matches what the button does.",
     },
     {
       title: "Keeping a case and its payment in step",
       body: "Completing a consultation creates a transaction, advances the case and adds a timeline entry in one flow. Keeping those consistent took careful ordering.",
+    },
+    {
+      title: "Reading prices the way people write them",
+      body: "Providers type prices by hand, and the first parser simply removed anything that wasn’t a digit or a dot. “1500 - 3000” became 15,003,000, “Rs. 500” became 0.50, and “Free” fell back to the full consultation fee. The rewritten parser takes the first real amount, treats free as zero, and uses the consultation fee when the text holds no amount, such as “On consultation”. Unit tests cover each format.",
     },
     {
       title: "Honest data on every dashboard",
@@ -337,20 +344,46 @@ On the front end a protected route checks role and approval state, so a pending 
 
 <CaseSection index="07" title={sections[6].title}>
 
-Lexium is a working prototype, and its documentation says plainly what is missing:
+<FactList
+  variant="project"
+  facts={[
+    { value: "112", label: "Unit tests" },
+    { value: "36", label: "Feature tests" },
+    { value: "148", label: "Tests in total" },
+  ]}
+/>
+
+### Testing
+
+- **63 backend unit tests (PHPUnit)** cover the rules on their own, with no database: reading prices, when escrow may be released, which status a case can move to, and a provider’s standing and tier.
+- **49 frontend unit tests (Vitest)** cover price and duration formatting, initials, and provider search and filters.
+- **36 feature tests** call the real API routes against a local MongoDB: bookings charged at the published price, a consultation billed only once, complaints holding a payment, and who can reach what.
+- Run against the code as it was, 24 of the tests failed, all on real bugs. The money and pricing bugs described above came from there, along with a rejected provider who stayed marked as verified.
+- Feature tests empty their database before every test, so they refuse to run against anything but a local one whose name ends in “_test”.
+
+### Safety
+
+- Every route that isn’t listed as public needs a token, and a feature test fails if one doesn’t.
+- Nobody can sign up as an administrator, and public profiles leave out contact and identity details.
+- Requests are rate limited: 120 a minute per address on public endpoints, five messages every ten minutes on the contact form, and five administrator sign-in attempts a minute.
+
+</CaseSection>
+
+<CaseSection index="08" title={sections[7].title}>
+
+Lexium is a working prototype, and some things are still missing:
 
 - **No payment gateway.** Escrow is an accounting rule; there is no Razorpay or Stripe integration, so no real money moves.
 - **Document storage is metadata only.** Provider verification documents store their details, but the files themselves aren’t wired to a storage service yet.
 - **No live updates.** Case changes appear on the next refresh, not over WebSockets.
 - **Admin sessions are simple.** The opaque admin token has an expiry but isn’t a refreshable JWT.
-- **Thin automated tests.** The backend still has only the PHPUnit placeholders; the escrow lifecycle is verified by a manual test matrix.
-- **No rate limiting** on public endpoints yet.
+- **No browser tests.** The rules, the API and the front end’s helpers are tested, but the screens themselves are still checked by hand.
 
 Planned next: real payments, cloud file storage, live case updates, an audit log of admin actions, notifications and pagination.
 
 </CaseSection>
 
-<CaseSection index="08" title={sections[7].title}>
+<CaseSection index="09" title={sections[8].title}>
 
 <NumberedList
   items={[
@@ -364,7 +397,7 @@ Planned next: real payments, cloud file storage, live case updates, an audit log
     },
     {
       title: "Say what isn’t done",
-      body: "Writing the limits down, such as no payments and no tests, made the next steps obvious and kept the project honest.",
+      body: "This page used to list “thin automated tests” among the limits. Writing it down made the next step obvious, and the tests found bugs in the escrow rules I had already checked by hand.",
     },
   ]}
 />
