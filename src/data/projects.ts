@@ -65,8 +65,8 @@ export const SOLACE: ActiveProject = {
     "Gemini API",
   ],
   facts: [
-    // 190 backend (Vitest) + 64 ML service (pytest), run 2026-12-30.
-    { value: "254", label: "Unit tests" },
+    // 495 backend + 212 frontend (Vitest) + 113 ML service (pytest), run 2026-12-30.
+    { value: "820", label: "Unit tests" },
     { value: "3", label: "Deployed services" },
   ],
   accent: "red",

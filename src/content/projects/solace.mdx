@@ -221,7 +221,7 @@ Three independently deployed services:
 <FactList
   variant="project"
   facts={[
-    { value: "254", label: "Unit tests" },
+    { value: "820", label: "Unit tests" },
     { value: "9", label: "Rule-engine rules" },
     { value: "23", label: "Banned phrases" },
   ]}
@@ -229,10 +229,13 @@ Three independently deployed services:
 
 ### Testing
 
-- **190 backend unit tests (Vitest)** cover areas including the rule engine, the tone and phrase checks, how insight cards are put together, and the ML client.
-- **64 ML-service unit tests (pytest)** cover feature preparation, the model’s training, sanity, stability and confidence gates, and which day a prediction is for.
+- **495 backend unit tests (Vitest)** cover every API route, sign-in and rate limits, the rule engine, the tone and phrase checks, how insight cards are put together, and the ML client.
+- **212 frontend unit tests (Vitest)** cover journal encryption, page redirects, the API client, dates and graph data. The encryption is compared with Node’s own implementation.
+- **113 ML-service unit tests (pytest)** cover input checks, feature preparation, the model’s training, sanity, stability and confidence gates, and which day a prediction is for.
+- Writing them exposed 14 bugs, now fixed. In the worst one, two requests at the same moment could create different encryption salts, and pages locked with the replaced one could never be opened again.
+- I then broke the code on purpose in 66 places, and the tests caught every one.
 - One group of tests guards privacy: it fails if a request path could reach Gemini.
-- Browser end-to-end checks on top of both suites.
+- Browser end-to-end checks on top of the unit tests.
 
 ### Rule engine
 
